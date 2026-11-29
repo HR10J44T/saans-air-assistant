@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # Zero runtime dependencies, so a single small stage is enough.
-FROM node:22-alpine
+FROM node:26-alpine
 
 ENV NODE_ENV=production \
     PORT=8080 \
