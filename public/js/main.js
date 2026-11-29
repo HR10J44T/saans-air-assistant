@@ -75,7 +75,11 @@ function useGeolocation() {
     (pos) => {
       placeResults.hidden = true;
       // Round to ~1 km: precise enough for air-quality models, better for privacy.
-      selectLocation({ name: 'My location', lat: Math.round(pos.coords.latitude * 100) / 100, lon: Math.round(pos.coords.longitude * 100) / 100 });
+      selectLocation({
+        name: 'My location',
+        lat: Math.round(pos.coords.latitude * 100) / 100,
+        lon: Math.round(pos.coords.longitude * 100) / 100,
+      });
     },
     () => setStatus(placeStatus, 'Could not get your location. Please allow access or search for a place.', { error: true }),
     { timeout: 10_000, maximumAge: 600_000 },
@@ -111,7 +115,11 @@ function collectProfile() {
     location: selectedLocation,
     standard: field('standard').value,
     household: Object.fromEntries(HOUSEHOLD.map((k) => [k, field(k).checked])),
-    commute: { mode: field('commuteMode').value, distanceKm: Number(field('distanceKm').value), daysPerWeek: Number(field('daysPerWeek').value) },
+    commute: {
+      mode: field('commuteMode').value,
+      distanceKm: Number(field('distanceKm').value),
+      daysPerWeek: Number(field('daysPerWeek').value),
+    },
     home: {
       cookingFuel: field('cookingFuel').value,
       heating: field('heating').value,
@@ -125,11 +133,12 @@ function collectProfile() {
 
 function restoreProfile(p) {
   if (!p) return;
+  /** @param {string} name @param {unknown} value */
   const set = (name, value) => {
-    const input = field(name);
-    if (!input || value === undefined) return;
-    if (input.type === 'checkbox') input.checked = Boolean(value);
-    else input.value = String(value);
+    const input = form.elements.namedItem(name);
+    if (value === undefined) return;
+    if (input instanceof HTMLInputElement && input.type === 'checkbox') input.checked = Boolean(value);
+    else if (input instanceof HTMLInputElement || input instanceof HTMLSelectElement) input.value = String(value);
   };
   if (p.location && Number.isFinite(p.location.lat) && Number.isFinite(p.location.lon)) {
     placeInput.value = p.location.name === 'My location' ? '' : p.location.name;

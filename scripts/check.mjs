@@ -28,8 +28,16 @@ const problems = [];
 const report = (file, line, message) => problems.push(`${relative(root, file)}:${line}  ${message}`);
 
 const RULES = [
-  { test: /\bconsole\.log\(/, applies: (f) => f.includes(`${join('src', '')}`) || f.endsWith('server.js'), message: 'use the structured logger instead of console.log' },
-  { test: /\.innerHTML\s*=|\binsertAdjacentHTML\(|\beval\(|new Function\(/, applies: (f) => f.includes(join('public', '')), message: 'unsafe DOM/eval API (XSS risk)' },
+  {
+    test: /\bconsole\.log\(/,
+    applies: (f) => f.includes(`${join('src', '')}`) || f.endsWith('server.js'),
+    message: 'use the structured logger instead of console.log',
+  },
+  {
+    test: /\.innerHTML\s*=|\binsertAdjacentHTML\(|\beval\(|new Function\(/,
+    applies: (f) => f.includes(join('public', '')),
+    message: 'unsafe DOM/eval API (XSS risk)',
+  },
   { test: /\b(TODO|FIXME|XXX)\b/, applies: (f) => !f.endsWith('check.mjs'), message: 'unresolved TODO/FIXME marker' },
   { test: /AIza[0-9A-Za-z_-]{35}/, applies: () => true, message: 'possible Google API key committed' },
   { test: /-----BEGIN [A-Z ]*PRIVATE KEY-----/, applies: (f) => !f.endsWith('check.mjs'), message: 'private key committed' },

@@ -26,7 +26,7 @@ const COMPRESSIBLE = new Set(['.html', '.css', '.js', '.json', '.svg', '.webmani
  */
 export function loadStaticAssets(dir) {
   const assets = new Map();
-  for (const relative of readdirSync(dir, { recursive: true })) {
+  for (const relative of readdirSync(dir, { recursive: true, encoding: 'utf8' })) {
     const fullPath = join(dir, relative);
     if (!statSync(fullPath).isFile()) continue;
     const ext = extname(fullPath).toLowerCase();

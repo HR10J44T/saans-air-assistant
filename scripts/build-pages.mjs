@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Build a fully static version of Saans for GitHub Pages into ./dist.
+ * Build a fully static version of Saans for GitHub Pages into ./dist (or the given directory).
  *
  *  - Copies public/ (the UI) as-is.
  *  - Copies the browser-safe server modules (src/ai, src/domain, src/services, src/utils)
@@ -9,11 +9,12 @@
  *    GitHub Pages cannot send custom security headers.
  */
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const dist = join(root, 'dist');
+// Optional first argument: output directory (used by tests); defaults to ./dist.
+const dist = process.argv[2] ? resolve(process.argv[2]) : join(root, 'dist');
 const SHARED_MODULE_DIRS = ['ai', 'domain', 'services', 'utils'];
 
 const CSP = [
@@ -36,12 +37,18 @@ for (const dir of SHARED_MODULE_DIRS) {
 
 const indexPath = join(dist, 'index.html');
 const html = readFileSync(indexPath, 'utf8');
-const staticHtml = html
-  .replace('<html lang="en">', '<html lang="en" data-mode="static">')
-  .replace('<meta charset="utf-8">', `<meta charset="utf-8">\n  <meta http-equiv="Content-Security-Policy" content="${CSP}">\n  <meta name="referrer" content="no-referrer">`);
-if (staticHtml === html || !staticHtml.includes('data-mode="static"')) {
+const HTML_TAG = /<html lang="en">/;
+const CHARSET_TAG = /<meta charset="utf-8"\s*\/?>/i;
+if (!HTML_TAG.test(html) || !CHARSET_TAG.test(html)) {
   throw new Error('index.html markers not found; static build would be invalid');
 }
+const staticHtml = html
+  .replace(HTML_TAG, '<html lang="en" data-mode="static">')
+  .replace(
+    CHARSET_TAG,
+    (tag) =>
+      `${tag}\n    <meta http-equiv="Content-Security-Policy" content="${CSP}" />\n    <meta name="referrer" content="no-referrer" />`,
+  );
 writeFileSync(indexPath, staticHtml);
 
 // Serve files as-is (no Jekyll processing).

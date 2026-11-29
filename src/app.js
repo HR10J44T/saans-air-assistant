@@ -38,10 +38,15 @@ function sendJson(req, res, status, payload) {
 
 /**
  * Build the HTTP application. All external dependencies are injectable for testing.
- * @param {{ config: ReturnType<import('./config.js').loadConfig>, logger?: ReturnType<typeof createLogger>,
+ * @param {{ config: ReturnType<typeof import('./config.js').loadConfig>, logger?: ReturnType<typeof createLogger>,
  *   fetchImpl?: typeof fetch, publicDir?: string }} options
  */
-export function createApp({ config, logger = createLogger({ level: config.logLevel }), fetchImpl = globalThis.fetch, publicDir = DEFAULT_PUBLIC_DIR }) {
+export function createApp({
+  config,
+  logger = createLogger({ level: config.logLevel }),
+  fetchImpl = globalThis.fetch,
+  publicDir = DEFAULT_PUBLIC_DIR,
+}) {
   const assets = loadStaticAssets(publicDir);
   const airQuality = createAirQualityService({ fetchImpl, timeoutMs: config.upstreamTimeoutMs });
   const geocoder = createGeocodingService({ fetchImpl, timeoutMs: config.upstreamTimeoutMs });
@@ -104,7 +109,9 @@ export function createApp({ config, logger = createLogger({ level: config.logLev
     }
     if (err instanceof AppError) {
       if (err.status >= 500) logger.warn('upstream or server error', { code: err.code, status: err.status });
-      sendJson(req, res, err.status, { error: { code: err.code, message: err.message, ...(err.details && err.status < 500 ? { details: err.details } : {}) } });
+      sendJson(req, res, err.status, {
+        error: { code: err.code, message: err.message, ...(err.details && err.status < 500 ? { details: err.details } : {}) },
+      });
       return;
     }
     logger.error('unhandled error', { error: err?.message, stack: err?.stack });
@@ -116,7 +123,12 @@ export function createApp({ config, logger = createLogger({ level: config.logLev
     const url = new URL(req.url ?? '/', 'http://localhost');
     const start = performance.now();
     res.on('finish', () => {
-      logger.info('request', { method: req.method, path: url.pathname, status: res.statusCode, durationMs: Math.round(performance.now() - start) });
+      logger.info('request', {
+        method: req.method,
+        path: url.pathname,
+        status: res.statusCode,
+        durationMs: Math.round(performance.now() - start),
+      });
     });
 
     if (url.pathname.startsWith('/api/')) {
@@ -126,7 +138,9 @@ export function createApp({ config, logger = createLogger({ level: config.logLev
       const route = routes[`${method} ${url.pathname}`];
       if (!route) {
         if (apiPaths.has(url.pathname)) {
-          const allowed = Object.keys(routes).filter((k) => k.endsWith(` ${url.pathname}`)).map((k) => k.split(' ')[0]);
+          const allowed = Object.keys(routes)
+            .filter((k) => k.endsWith(` ${url.pathname}`))
+            .map((k) => k.split(' ')[0]);
           res.setHeader('allow', allowed.join(', '));
           throw new AppError(405, 'METHOD_NOT_ALLOWED', 'Method not allowed.');
         }

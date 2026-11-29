@@ -4,8 +4,8 @@ import { COMMUTE_MODES, suggestAlternative } from './emissions.js';
  * Deterministic "low-exposure day" routine. Used as the plan when the AI is disabled
  * or fails, and given to the AI as grounding so its routine stays consistent.
  *
- * @param {ReturnType<import('./validation.js').validateProfile>} profile
- * @param {ReturnType<import('./assessment.js').assessAir>} assessment
+ * @param {ReturnType<typeof import('./validation.js').validateProfile>} profile
+ * @param {ReturnType<typeof import('./assessment.js').assessAir>} assessment
  * @returns {{ time: string, activity: string, reason: string }[]}
  */
 export function buildDailyRoutine(profile, assessment) {
@@ -18,19 +18,29 @@ export function buildDailyRoutine(profile, assessment) {
     level >= 2
       ? {
           time: '06:30',
-          activity: home.hasAirPurifier ? 'Keep windows shut and switch the purifier to high in the main room.' : 'Keep windows and doors shut while morning smog is trapped near the ground.',
+          activity: home.hasAirPurifier
+            ? 'Keep windows shut and switch the purifier to high in the main room.'
+            : 'Keep windows and doors shut while morning smog is trapped near the ground.',
           reason: 'Early-morning inversions hold smog close to the ground in winter.',
         }
-      : { time: '07:00', activity: 'Open windows for 15 minutes to refresh indoor air.', reason: 'Outdoor air is relatively clean right now.' },
+      : {
+          time: '07:00',
+          activity: 'Open windows for 15 minutes to refresh indoor air.',
+          reason: 'Outdoor air is relatively clean right now.',
+        },
   );
 
   if (commute.mode !== 'work_from_home' && commute.daysPerWeek > 0 && commute.distanceKm > 0) {
     const alt = suggestAlternative(commute.mode, commute.distanceKm, level);
-    const how = alt ? `Commute by ${COMMUTE_MODES[alt].label.toLowerCase()} if you can` : `Commute by ${COMMUTE_MODES[commute.mode].label.toLowerCase()}`;
+    const how = alt
+      ? `Commute by ${COMMUTE_MODES[alt].label.toLowerCase()} if you can`
+      : `Commute by ${COMMUTE_MODES[commute.mode].label.toLowerCase()}`;
     items.push({
       time: '08:30',
       activity: `${how}${level >= 2 ? ', wearing an N95' : ''}.`,
-      reason: alt ? 'Lower-emission travel cuts the smog you add and, often, the smog you breathe.' : 'Your current mode is already low-emission.',
+      reason: alt
+        ? 'Lower-emission travel cuts the smog you add and, often, the smog you breathe.'
+        : 'Your current mode is already low-emission.',
     });
   }
 
@@ -61,7 +71,9 @@ export function buildDailyRoutine(profile, assessment) {
 
   items.push({
     time: '22:00',
-    activity: home.hasAirPurifier ? 'Move the purifier to the bedroom, close the door and sleep in the clean room.' : 'Close the bedroom door and windows; use a DIY box-fan filter if you have one.',
+    activity: home.hasAirPurifier
+      ? 'Move the purifier to the bedroom, close the door and sleep in the clean room.'
+      : 'Close the bedroom door and windows; use a DIY box-fan filter if you have one.',
     reason: 'A closed, filtered bedroom protects you for the 7–9 hours you sleep.',
   });
 

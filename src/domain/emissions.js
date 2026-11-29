@@ -9,6 +9,12 @@ import { inhaledDoseUg } from './exposure.js';
  *  - activity: breathing-rate class while travelling
  * Values are approximations for comparing options, not measurements (see README).
  */
+/**
+ * @typedef {{ label: string, co2GPerKm: number, pm25MgPerKm: number, speedKmh: number,
+ *   exposureFactor: number, activity: import('./exposure.js').Activity }} CommuteMode
+ */
+
+/** @type {Readonly<Record<'car_petrol'|'car_diesel'|'car_ev'|'two_wheeler'|'auto_cng'|'bus'|'metro'|'bicycle'|'walk'|'work_from_home', CommuteMode>>} */
 export const COMMUTE_MODES = Object.freeze({
   car_petrol: { label: 'Petrol car', co2GPerKm: 170, pm25MgPerKm: 4, speedKmh: 22, exposureFactor: 0.7, activity: 'rest' },
   car_diesel: { label: 'Diesel car', co2GPerKm: 180, pm25MgPerKm: 30, speedKmh: 22, exposureFactor: 0.7, activity: 'rest' },

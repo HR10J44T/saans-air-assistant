@@ -45,6 +45,12 @@ class Reader {
     return value;
   }
 
+  /**
+   * @param {unknown} value
+   * @param {string} field
+   * @param {{ min: number, max: number, fallback?: number, integer?: boolean }} options
+   * @returns {number | undefined}
+   */
   number(value, field, { min, max, fallback, integer = false }) {
     if (value === undefined || value === null || value === '') {
       if (fallback === undefined) return this.fail(field, 'is required');
@@ -146,7 +152,9 @@ export function validateProfile(raw) {
 
   const profile = {
     location: {
-      name: r.text(loc.name, 'location.name', { max: LIMITS.locationName, required: false, fallback: 'Selected location' }) || 'Selected location',
+      name:
+        r.text(loc.name, 'location.name', { max: LIMITS.locationName, required: false, fallback: 'Selected location' }) ||
+        'Selected location',
       lat: r.number(loc.lat, 'location.lat', { min: -90, max: 90 }),
       lon: r.number(loc.lon, 'location.lon', { min: -180, max: 180 }),
     },

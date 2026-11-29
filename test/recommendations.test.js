@@ -26,7 +26,9 @@ describe('recommendation engine', () => {
     const { recs } = scenario(180);
     for (let i = 1; i < recs.length; i += 1) {
       const [a, b] = [recs[i - 1], recs[i]];
-      assert.ok(a.priority < b.priority || (a.priority === b.priority && CATEGORY_ORDER.indexOf(a.category) <= CATEGORY_ORDER.indexOf(b.category)));
+      assert.ok(
+        a.priority < b.priority || (a.priority === b.priority && CATEGORY_ORDER.indexOf(a.category) <= CATEGORY_ORDER.indexOf(b.category)),
+      );
     }
   });
 
@@ -120,7 +122,11 @@ describe('daily routine', () => {
   });
 
   it('adapts to clean air, purifier owners and low-emission commuters', () => {
-    const clean = scenario(5, { standard: 'us', home: { hasAirPurifier: true }, commute: { mode: 'metro', distanceKm: 8, daysPerWeek: 5 } });
+    const clean = scenario(5, {
+      standard: 'us',
+      home: { hasAirPurifier: true },
+      commute: { mode: 'metro', distanceKm: 8, daysPerWeek: 5 },
+    });
     const routine = buildDailyRoutine(clean.p, clean.assessment);
     assert.match(routine[0].activity, /Open windows/);
     assert.ok(routine.some((r) => /already low-emission/.test(r.reason)));

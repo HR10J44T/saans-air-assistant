@@ -30,7 +30,11 @@ export async function apiRequest(path, { method = 'GET', body, timeoutMs = 45_00
       signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (err) {
-    throw new ApiError(err?.name === 'TimeoutError' ? 'The request took too long. Please try again.' : 'Network error — please check your connection and try again.');
+    throw new ApiError(
+      err?.name === 'TimeoutError'
+        ? 'The request took too long. Please try again.'
+        : 'Network error — please check your connection and try again.',
+    );
   }
 
   let data = null;

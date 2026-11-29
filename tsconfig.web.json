@@ -1,0 +1,18 @@
+{
+  "//": "Type-checks the browser bundle produced by `npm run build:pages` (UI + shared modules in dist/lib).",
+  "compilerOptions": {
+    "target": "es2023",
+    "lib": ["es2023", "dom", "dom.iterable"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "allowJs": true,
+    "checkJs": true,
+    "strict": false,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": [],
+    "noUnusedLocals": true,
+    "noImplicitReturns": true
+  },
+  "include": ["dist/js/*.js"]
+}

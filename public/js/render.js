@@ -23,10 +23,13 @@ function renderAqi({ assessment, air }) {
   byId('aqi-card').dataset.level = String(aqi.level);
   byId('aqi-value').textContent = String(aqi.value);
   byId('aqi-category').textContent = aqi.category;
-  byId('aqi-standard').textContent = `${aqi.standardName} · dominant pollutant ${aqi.dominantPollutant} · as of ${air.current.time.replace('T', ' ')} (${air.timezone})`;
+  byId('aqi-standard').textContent =
+    `${aqi.standardName} · dominant pollutant ${aqi.dominantPollutant} · as of ${air.current.time.replace('T', ' ')} (${air.timezone})`;
   const facts = [
     `PM2.5 ${air.current.pm2_5} µg/m³ — ${assessment.whoMultiple}× the WHO 24-hour guideline`,
-    assessment.cigarettesPerDay >= 0.5 ? `Breathing this all day ≈ ${assessment.cigarettesPerDay} cigarettes` : 'Well below cigarette-equivalent levels',
+    assessment.cigarettesPerDay >= 0.5
+      ? `Breathing this all day ≈ ${assessment.cigarettesPerDay} cigarettes`
+      : 'Well below cigarette-equivalent levels',
   ];
   byId('aqi-facts').replaceChildren(...facts.map((f) => el('li', { text: f })));
 }
@@ -55,7 +58,9 @@ function renderForecast({ air, assessment }) {
   byId('window-text').textContent = parts.join(' ') || 'Forecast windows are unavailable.';
   renderForecastChart(byId('forecast-chart'), air.hourly, best, worst);
   byId('forecast-table').replaceChildren(
-    ...air.hourly.slice(0, 24).map((h) => el('tr', {}, [el('td', { text: h.time.replace('T', ' ') }), el('td', { text: String(h.pm2_5) })])),
+    ...air.hourly
+      .slice(0, 24)
+      .map((h) => el('tr', {}, [el('td', { text: h.time.replace('T', ' ') }), el('td', { text: String(h.pm2_5) })])),
   );
 }
 
@@ -70,7 +75,11 @@ function renderPollutants(air) {
 
 function recCard(rec) {
   return el('li', { className: 'rec', 'data-priority': rec.priority, 'data-category': rec.category }, [
-    el('p', { className: 'meta' }, [el('span', { text: PRIORITY_LABELS[rec.priority] }), el('span', { 'aria-hidden': 'true', text: '·' }), el('span', { text: CATEGORY_LABELS[rec.category] })]),
+    el('p', { className: 'meta' }, [
+      el('span', { text: PRIORITY_LABELS[rec.priority] }),
+      el('span', { 'aria-hidden': 'true', text: '·' }),
+      el('span', { text: CATEGORY_LABELS[rec.category] }),
+    ]),
     el('h4', { text: rec.title }),
     el('p', { text: rec.action }),
     el('p', { className: 'why' }, [el('strong', { text: 'Why: ' }), rec.why]),
@@ -78,7 +87,11 @@ function recCard(rec) {
       el('div', { className: 'impact' }, [
         el('p', {}, [el('strong', { text: 'Impact: ' }), rec.impact.summary]),
         rec.impact.metrics?.length
-          ? el('ul', { className: 'metrics', 'aria-label': 'Impact figures' }, rec.impact.metrics.map((m) => el('li', { text: `${m.label}: ${m.value}${m.unit ? ` ${m.unit}` : ''}` })))
+          ? el(
+              'ul',
+              { className: 'metrics', 'aria-label': 'Impact figures' },
+              rec.impact.metrics.map((m) => el('li', { text: `${m.label}: ${m.value}${m.unit ? ` ${m.unit}` : ''}` })),
+            )
           : null,
       ]),
   ]);
@@ -90,14 +103,22 @@ function renderRecommendations(recs) {
   const categories = [...new Set(recs.map((r) => r.category))];
 
   const apply = (category) => {
-    for (const button of filters.querySelectorAll('button')) button.setAttribute('aria-pressed', String(button.dataset.category === category));
+    for (const button of filters.querySelectorAll('button')) {
+      button.setAttribute('aria-pressed', String(button.dataset.category === category));
+    }
     list.replaceChildren(...recs.filter((r) => category === 'all' || r.category === category).map(recCard));
   };
 
   filters.replaceChildren(
     ...['all', ...categories].map((category) => {
       const count = category === 'all' ? recs.length : recs.filter((r) => r.category === category).length;
-      const button = el('button', { type: 'button', className: 'chip', 'data-category': category, 'aria-pressed': 'false', text: `${category === 'all' ? 'All' : CATEGORY_LABELS[category]} (${count})` });
+      const button = el('button', {
+        type: 'button',
+        className: 'chip',
+        'data-category': category,
+        'aria-pressed': 'false',
+        text: `${category === 'all' ? 'All' : CATEGORY_LABELS[category]} (${count})`,
+      });
       button.addEventListener('click', () => apply(category));
       return button;
     }),
@@ -118,5 +139,10 @@ export function renderResults(result) {
 /** Append a chat message bubble. */
 export function appendChat(role, text) {
   const who = role === 'user' ? 'You' : role === 'error' ? 'Error' : 'Saans';
-  byId('chat-log').append(el('p', { className: `msg ${role === 'user' ? 'user' : role === 'error' ? 'error' : 'bot'}` }, [el('span', { className: 'who', text: who }), text]));
+  byId('chat-log').append(
+    el('p', { className: `msg ${role === 'user' ? 'user' : role === 'error' ? 'error' : 'bot'}` }, [
+      el('span', { className: 'who', text: who }),
+      text,
+    ]),
+  );
 }

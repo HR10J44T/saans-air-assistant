@@ -50,7 +50,9 @@ export function createGeminiClient({ apiKey = '', model, fetchImpl = globalThis.
       .join('')
       .trim();
     if (!text) {
-      throw new AppError(502, 'AI_EMPTY', 'The AI returned no answer.', { finishReason: candidate?.finishReason ?? data?.promptFeedback?.blockReason });
+      throw new AppError(502, 'AI_EMPTY', 'The AI returned no answer.', {
+        finishReason: candidate?.finishReason ?? data?.promptFeedback?.blockReason,
+      });
     }
     return text;
   }

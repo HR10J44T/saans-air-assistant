@@ -1,7 +1,14 @@
 import { assessAir } from '../domain/assessment.js';
 import { generateRecommendations } from '../domain/recommendations.js';
 import { buildDailyRoutine } from '../domain/routine.js';
-import { CHAT_SYSTEM_INSTRUCTION, PLAN_RESPONSE_SCHEMA, PLAN_SYSTEM_INSTRUCTION, buildContext, chatUserText, planUserText } from '../ai/prompts.js';
+import {
+  CHAT_SYSTEM_INSTRUCTION,
+  PLAN_RESPONSE_SCHEMA,
+  PLAN_SYSTEM_INSTRUCTION,
+  buildContext,
+  chatUserText,
+  planUserText,
+} from '../ai/prompts.js';
 import { silentLogger } from '../utils/logger.js';
 
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -26,7 +33,9 @@ export function parseAiPlan(text) {
   const routine = json.routine.slice(0, 8).map((item) => {
     const time = normaliseTime(item?.time);
     if (!TIME_PATTERN.test(time)) throw new Error('invalid routine time');
-    if (typeof item.activity !== 'string' || typeof item.reason !== 'string' || !item.activity.trim()) throw new Error('invalid routine item');
+    if (typeof item.activity !== 'string' || typeof item.reason !== 'string' || !item.activity.trim()) {
+      throw new Error('invalid routine item');
+    }
     return { time, activity: clip(item.activity.trim(), MAX_FIELD), reason: clip(item.reason.trim(), MAX_FIELD) };
   });
   routine.sort((a, b) => a.time.localeCompare(b.time));
@@ -44,7 +53,30 @@ export function fallbackSummary(profile, { assessment, recommendations }) {
   return parts.join(' ');
 }
 
-const STOP_WORDS = new Set(['the', 'and', 'for', 'should', 'what', 'how', 'can', 'are', 'today', 'with', 'this', 'that', 'does', 'our', 'your', 'you', 'have', 'there', 'about', 'any', 'tips', 'best']);
+const STOP_WORDS = new Set([
+  'the',
+  'and',
+  'for',
+  'should',
+  'what',
+  'how',
+  'can',
+  'are',
+  'today',
+  'with',
+  'this',
+  'that',
+  'does',
+  'our',
+  'your',
+  'you',
+  'have',
+  'there',
+  'about',
+  'any',
+  'tips',
+  'best',
+]);
 const SYNONYMS = Object.freeze({
   mask: ['n95', 'respirator', 'mask'],
   kid: ['children', 'vulnerable'],

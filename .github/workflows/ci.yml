@@ -19,8 +19,16 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: ${{ matrix.node-version }}
-      - name: Static checks (syntax, lint rules, secret scan)
+      - name: Install dev tooling (ESLint, Prettier, TypeScript)
+        run: npm install --no-audit --no-fund
+      - name: Static checks (syntax, project rules, secret scan)
         run: npm run check
+      - name: Lint
+        run: npm run lint
+      - name: Formatting
+        run: npm run format:check
+      - name: Type check (server and browser bundle)
+        run: npm run typecheck
       - name: Unit and integration tests with coverage
         run: npm run test:coverage
 

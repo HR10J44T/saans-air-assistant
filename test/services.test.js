@@ -73,7 +73,9 @@ describe('air quality service', () => {
 
 describe('geocoding service', () => {
   it('returns cleaned results and drops malformed ones', async () => {
-    const service = createGeocodingService({ fetchImpl: mockFetch({ 'geocoding-api.open-meteo.com': () => jsonResponse(geocodeFixture) }) });
+    const service = createGeocodingService({
+      fetchImpl: mockFetch({ 'geocoding-api.open-meteo.com': () => jsonResponse(geocodeFixture) }),
+    });
     const results = await service.search('Gurugram');
     assert.equal(results.length, 2);
     assert.deepEqual(results[0], { name: 'Gurugram', region: 'Haryana', country: 'India', lat: 28.4595, lon: 77.0266 });
@@ -81,7 +83,9 @@ describe('geocoding service', () => {
   });
 
   it('handles "no results" responses', async () => {
-    const service = createGeocodingService({ fetchImpl: mockFetch({ 'geocoding-api.open-meteo.com': () => jsonResponse({ generationtime_ms: 1 }) }) });
+    const service = createGeocodingService({
+      fetchImpl: mockFetch({ 'geocoding-api.open-meteo.com': () => jsonResponse({ generationtime_ms: 1 }) }),
+    });
     assert.deepEqual(await service.search('Nowhere'), []);
   });
 });
@@ -109,16 +113,31 @@ describe('Gemini client', () => {
   });
 
   it('treats empty or blocked candidates as errors', async () => {
-    const client = createGeminiClient({ apiKey: 'k', model: 'gemini-pro', fetchImpl: mockFetch({ [GEMINI_HOST]: () => jsonResponse({ promptFeedback: { blockReason: 'SAFETY' } }) }) });
+    const client = createGeminiClient({
+      apiKey: 'k',
+      model: 'gemini-pro',
+      fetchImpl: mockFetch({ [GEMINI_HOST]: () => jsonResponse({ promptFeedback: { blockReason: 'SAFETY' } }) }),
+    });
     await assert.rejects(client.generate({ systemInstruction: 's', userText: 'u' }), { code: 'AI_EMPTY' });
   });
 });
 
 describe('AI plan parsing', () => {
   it('accepts valid JSON, normalises times and sorts', () => {
-    const plan = parseAiPlan(JSON.stringify({ summary: ' Hi ', routine: [{ time: '18:00', activity: 'b', reason: 'r' }, { time: '7:00', activity: 'a', reason: 'r' }] }));
+    const plan = parseAiPlan(
+      JSON.stringify({
+        summary: ' Hi ',
+        routine: [
+          { time: '18:00', activity: 'b', reason: 'r' },
+          { time: '7:00', activity: 'a', reason: 'r' },
+        ],
+      }),
+    );
     assert.equal(plan.summary, 'Hi');
-    assert.deepEqual(plan.routine.map((r) => r.time), ['07:00', '18:00']);
+    assert.deepEqual(
+      plan.routine.map((r) => r.time),
+      ['07:00', '18:00'],
+    );
   });
 
   it('accepts fenced JSON', () => {
@@ -133,7 +152,9 @@ describe('AI plan parsing', () => {
   });
 
   it('clips over-long fields', () => {
-    const plan = parseAiPlan(JSON.stringify({ summary: 'x'.repeat(2000), routine: [{ time: '08:00', activity: 'a'.repeat(999), reason: 'r' }] }));
+    const plan = parseAiPlan(
+      JSON.stringify({ summary: 'x'.repeat(2000), routine: [{ time: '08:00', activity: 'a'.repeat(999), reason: 'r' }] }),
+    );
     assert.ok(plan.summary.length <= 900);
     assert.ok(plan.routine[0].activity.length <= 300);
   });
@@ -154,7 +175,14 @@ describe('advisor', () => {
 
   it('grounds the prompt in the deterministic analysis', async () => {
     let seen;
-    const gemini = { enabled: true, model: 'm', generate: async (req) => { seen = req; return planJson; } };
+    const gemini = {
+      enabled: true,
+      model: 'm',
+      generate: async (req) => {
+        seen = req;
+        return planJson;
+      },
+    };
     await createAdvisor({ airQuality, gemini }).buildPlan(profile());
     const context = JSON.parse(seen.userText.replace(/^CONTEXT:\n/, ''));
     assert.equal(context.air.pm25, 180);
@@ -163,7 +191,12 @@ describe('advisor', () => {
   });
 
   it('falls back to the rule engine on AI failure or bad output', async () => {
-    for (const generate of [async () => 'not json', async () => { throw new Error('down'); }]) {
+    for (const generate of [
+      async () => 'not json',
+      async () => {
+        throw new Error('down');
+      },
+    ]) {
       const result = await createAdvisor({ airQuality, gemini: { enabled: true, model: 'm', generate } }).buildPlan(profile());
       assert.equal(result.plan.source, 'rules');
       assert.ok(result.plan.notice);
@@ -173,16 +206,25 @@ describe('advisor', () => {
   });
 
   it('uses the rule engine silently when AI is disabled', async () => {
-    const result = await createAdvisor({ airQuality, gemini: { enabled: false, model: 'm', generate: async () => assert.fail() } }).buildPlan(profile());
+    const result = await createAdvisor({
+      airQuality,
+      gemini: { enabled: false, model: 'm', generate: async () => assert.fail() },
+    }).buildPlan(profile());
     assert.equal(result.plan.source, 'rules');
     assert.equal(result.plan.notice, undefined);
   });
 
   it('answers questions with Gemini, else by keyword matching', async () => {
-    const ai = await createAdvisor({ airQuality, gemini: { enabled: true, model: 'm', generate: async () => 'Use an N95.' } }).answer(profile(), 'mask?');
+    const ai = await createAdvisor({ airQuality, gemini: { enabled: true, model: 'm', generate: async () => 'Use an N95.' } }).answer(
+      profile(),
+      'mask?',
+    );
     assert.deepEqual([ai.answer, ai.source], ['Use an N95.', 'gemini']);
 
-    const rules = await createAdvisor({ airQuality, gemini: { enabled: false, model: 'm', generate: async () => '' } }).answer(profile(), 'Which mask should I buy?');
+    const rules = await createAdvisor({ airQuality, gemini: { enabled: false, model: 'm', generate: async () => '' } }).answer(
+      profile(),
+      'Which mask should I buy?',
+    );
     assert.equal(rules.source, 'rules');
     assert.match(rules.answer, /N95/);
   });

@@ -3,20 +3,34 @@ import { el } from './dom.js';
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const WHO_GUIDELINE = 15;
 
-function svg(tag, attrs = {}, text) {
+/**
+ * @param {string} tag
+ * @param {Record<string, string | number>} attrs
+ * @param {string} [text]
+ */
+function svg(tag, attrs, text) {
   const node = document.createElementNS(SVG_NS, tag);
   for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
   if (text !== undefined) node.textContent = text;
   return node;
 }
 
-const inWindow = (time, win) => {
+/**
+ * Whether an hourly timestamp falls inside a 2-hour forecast window.
+ * @param {string} time local "YYYY-MM-DDTHH:MM"
+ * @param {{ startTime: string } | null} win
+ */
+export const inWindow = (time, win) => {
   if (!win) return false;
   return time >= win.startTime && time < addHours(win.startTime, 2);
 };
 
-/** Add hours to a local "YYYY-MM-DDTHH:MM" string without timezone conversion. */
-function addHours(isoLocal, hours) {
+/**
+ * Add hours to a local "YYYY-MM-DDTHH:MM" string without timezone conversion.
+ * @param {string} isoLocal
+ * @param {number} hours
+ */
+export function addHours(isoLocal, hours) {
   const d = new Date(`${isoLocal}:00Z`);
   d.setUTCHours(d.getUTCHours() + hours);
   return d.toISOString().slice(0, 16);
@@ -48,7 +62,8 @@ export function renderForecastChart(container, hourly, best, worst) {
 
   const min = data.reduce((a, b) => (b.pm2_5 < a.pm2_5 ? b : a));
   const peak = data.reduce((a, b) => (b.pm2_5 > a.pm2_5 ? b : a));
-  const description = `PM2.5 ranges from ${min.pm2_5} µg/m³ at ${min.time.slice(11)} to ${peak.pm2_5} µg/m³ at ${peak.time.slice(11)}.` +
+  const description =
+    `PM2.5 ranges from ${min.pm2_5} µg/m³ at ${min.time.slice(11)} to ${peak.pm2_5} µg/m³ at ${peak.time.slice(11)}.` +
     (best ? ` Cleanest daytime window ${best.start} to ${best.end}.` : '') +
     ` The dashed line marks the WHO 24-hour guideline of ${WHO_GUIDELINE} µg/m³.`;
 
@@ -66,7 +81,9 @@ export function renderForecastChart(container, hourly, best, worst) {
     rect.append(svg('title', {}, `${d.time.slice(11)} — ${d.pm2_5} µg/m³`));
     root.append(rect);
     if (i % 3 === 0) {
-      root.append(svg('text', { x: pad.left + i * barW + barW / 2, y: height - 8, 'text-anchor': 'middle', class: 'axis' }, d.time.slice(11, 13)));
+      root.append(
+        svg('text', { x: pad.left + i * barW + barW / 2, y: height - 8, 'text-anchor': 'middle', class: 'axis' }, d.time.slice(11, 13)),
+      );
     }
   });
 

@@ -12,10 +12,20 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "check": "node scripts/check.mjs",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc -p tsconfig.json && npm run build:pages && tsc -p tsconfig.web.json",
     "test": "node --test \"test/**/*.test.js\"",
     "test:coverage": "node --test --experimental-test-coverage \"test/**/*.test.js\"",
-    "ci": "npm run check && npm test",
-    "build:pages": "node scripts/build-pages.mjs"
+    "build:pages": "node scripts/build-pages.mjs",
+    "ci": "npm run check && npm run lint && npm run format:check && npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.3",
+    "eslint": "10.1.0",
+    "prettier": "3.8.1",
+    "typescript": "7.0.2"
   },
   "keywords": [
     "air-quality",

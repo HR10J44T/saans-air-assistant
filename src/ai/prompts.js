@@ -66,7 +66,9 @@ export function buildContext({ profile, air, assessment, recommendations, routin
       worstWindow: assessment.worstWindow,
     },
     household: {
-      sensitiveMembers: Object.entries(profile.household).filter(([, v]) => v).map(([k]) => k),
+      sensitiveMembers: Object.entries(profile.household)
+        .filter(([, v]) => v)
+        .map(([k]) => k),
       commute: profile.commute,
       home: profile.home,
       exerciseTime: profile.exerciseTime,

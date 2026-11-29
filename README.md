@@ -62,7 +62,8 @@ All numbers come from transparent, unit-tested formulas, so the model **cannot h
 
 ## Technology stack
 
-- **Runtime:** Node.js ≥ 22 (ESM), built-in `http`, `fetch`, `zlib`, `crypto`, `node:test`. **No npm dependencies.**
+- **Runtime:** Node.js ≥ 22 (ESM), built-in `http`, `fetch`, `zlib`, `crypto`, `node:test`. **No runtime npm dependencies.**
+- **Quality tooling (dev only):** ESLint (flat config, built-in rules), Prettier, and TypeScript type-checking of JSDoc-annotated JavaScript (`checkJs`) for both the server and the browser bundle.
 - **Frontend:** HTML, CSS and vanilla ES modules (no build step, no third-party scripts or fonts).
 - **GenAI:** Google Gemini API (`generateContent`, default model `gemini-2.5-flash`).
 - **Data:** Open-Meteo Air Quality and Geocoding APIs (free, no key).
@@ -85,13 +86,16 @@ All numbers come from transparent, unit-tested formulas, so the model **cannot h
 ├── scripts/check.mjs         # syntax check, lint rules, secret scan
 ├── scripts/build-pages.mjs   # static GitHub Pages build → dist/
 ├── Dockerfile, .dockerignore
-├── .github/workflows/        # ci.yml (tests + Docker), pages.yml (deploy)
+├── .github/workflows/        # ci.yml (lint, types, tests, Docker), pages.yml (deploy), codeql.yml
+├── .github/dependabot.yml
+├── eslint.config.js, .prettierrc.json, tsconfig.json, tsconfig.web.json, .editorconfig, .nvmrc
+├── SECURITY.md, CONTRIBUTING.md
 └── .env.example
 ```
 
 ## Getting started
 
-**Prerequisites:** Node.js 22 or newer. No `npm install` is needed because there are no dependencies.
+**Prerequisites:** Node.js 22 or newer. The app has no runtime dependencies, so it runs straight after cloning. `npm install` only adds the dev tooling (lint, format, type check).
 
 ```bash
 git clone https://github.com/HR10J44T/saans-air-assistant.git
@@ -158,10 +162,13 @@ Allowed values: `commute.mode` ∈ `car_petrol, car_diesel, car_ev, two_wheeler,
 npm run check          # syntax check, project lint rules, secret scan
 npm test               # unit + HTTP integration tests (node:test)
 npm run test:coverage  # with coverage
-npm run ci             # check + test
+npm run lint           # ESLint
+npm run format:check   # Prettier
+npm run typecheck      # TypeScript checkJs: server + browser bundle
+npm run ci             # all of the above + tests (what CI runs)
 ```
 
-The suite covers AQI breakpoints for both standards, exposure, emissions and indoor models, forecast windows, the recommendation and routine logic across smog levels and household types, input validation, the cache and rate limiter, config parsing, and the Gemini client (headers, schema, failures). It also covers AI output parsing and fallbacks, plus full HTTP integration: security headers, static serving with gzip and ETag, path traversal, 400/404/405/413/415/429/502 handling, X-Forwarded-For trust, and confirming the API key never reaches the client. All upstreams are mocked, so tests run offline.
+The suite covers AQI breakpoints for both standards, exposure, emissions and indoor models, forecast windows, the recommendation and routine logic across smog levels and household types, input validation, the cache and rate limiter, config parsing, and the Gemini client (headers, schema, failures). It also covers AI output parsing and fallbacks, plus full HTTP integration: security headers, static serving with gzip and ETag, path traversal, 400/404/405/413/415/429/502 handling, X-Forwarded-For trust, and confirming the API key never reaches the client. Accessibility tests check the markup contract: labelled controls, valid ARIA references, landmarks, skip link, live regions, focus styles, reduced motion and touch-target sizes. Frontend tests cover the chart helpers, resilient local storage, and the GitHub Pages build (static mode, CSP, relative paths, no server-only code). All upstreams are mocked, so tests run offline.
 
 ## Docker
 

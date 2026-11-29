@@ -37,7 +37,12 @@ describe('TtlCache', () => {
     const [a, b] = await Promise.all([cache.getOrLoad('k', loader), cache.getOrLoad('k', loader)]);
     assert.deepEqual([a, b, calls], ['v', 'v', 1]);
 
-    await assert.rejects(cache.getOrLoad('bad', async () => { throw new Error('boom'); }), /boom/);
+    await assert.rejects(
+      cache.getOrLoad('bad', async () => {
+        throw new Error('boom');
+      }),
+      /boom/,
+    );
     assert.equal(await cache.getOrLoad('bad', async () => 'ok'), 'ok');
   });
 
@@ -81,7 +86,13 @@ describe('config', () => {
   });
 
   it('parses and bounds values, and rejects unsafe model names', () => {
-    const c = loadConfig({ PORT: '3000', GEMINI_API_KEY: ' key ', GEMINI_MODEL: '../../evil', RATE_LIMIT_PER_MINUTE: '-5', TRUST_PROXY: 'true' });
+    const c = loadConfig({
+      PORT: '3000',
+      GEMINI_API_KEY: ' key ',
+      GEMINI_MODEL: '../../evil',
+      RATE_LIMIT_PER_MINUTE: '-5',
+      TRUST_PROXY: 'true',
+    });
     assert.equal(c.port, 3000);
     assert.equal(c.geminiApiKey, 'key');
     assert.equal(c.geminiModel, 'gemini-2.5-flash');

@@ -13,12 +13,20 @@ const CURRENT_VARS = Object.freeze({
   so2: 'sulphur_dioxide',
 });
 
+/**
+ * @typedef {{ time: string, pm2_5: number, pm10: number|null, no2: number|null, o3: number|null,
+ *   co: number|null, so2: number|null }} CurrentAir
+ * @typedef {{ time: string, pm2_5: number, pm10: number|null }} HourlyAir
+ * @typedef {{ timezone: string, current: CurrentAir, hourly: HourlyAir[], source: string }} AirData
+ */
+
 const numOrNull = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 
 /**
  * Convert an Open-Meteo air-quality response into the app's internal shape.
  * Keeps at most 48 hourly points starting from the current hour.
  * @param {any} data
+ * @returns {AirData}
  */
 export function normalizeAirQuality(data) {
   const current = data?.current;
@@ -42,10 +50,10 @@ export function normalizeAirQuality(data) {
 
   return {
     timezone: typeof data.timezone === 'string' ? data.timezone : 'UTC',
-    current: {
+    current: /** @type {CurrentAir} */ ({
       time: current.time,
       ...Object.fromEntries(Object.entries(CURRENT_VARS).map(([key, upstream]) => [key, numOrNull(current[upstream])])),
-    },
+    }),
     hourly,
     source: 'Open-Meteo Air Quality API (CAMS)',
   };

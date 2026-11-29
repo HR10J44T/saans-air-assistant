@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { validateChatMessage, validateCoordinates, validatePlaceQuery, validateProfile, validateStandard } from '../src/domain/validation.js';
+import {
+  validateChatMessage,
+  validateCoordinates,
+  validatePlaceQuery,
+  validateProfile,
+  validateStandard,
+} from '../src/domain/validation.js';
 import { AppError } from '../src/utils/errors.js';
 import { rawProfile } from './helpers.js';
 
@@ -10,7 +16,12 @@ function assertInvalid(fn, field) {
   assert.throws(fn, (err) => {
     assert.ok(err instanceof AppError);
     assert.equal(err.status, 400);
-    if (field) assert.ok(err.details.some((d) => d.field === field), `expected error for ${field}: ${JSON.stringify(err.details)}`);
+    if (field) {
+      assert.ok(
+        err.details.some((d) => d.field === field),
+        `expected error for ${field}: ${JSON.stringify(err.details)}`,
+      );
+    }
     return true;
   });
 }

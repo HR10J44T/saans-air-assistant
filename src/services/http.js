@@ -14,11 +14,17 @@ export async function fetchJson(fetchImpl, url, { timeoutMs, label, init = {} })
     response = await fetchImpl(url, { ...init, signal: AbortSignal.timeout(timeoutMs) });
   } catch (err) {
     const timedOut = err?.name === 'TimeoutError' || err?.name === 'AbortError';
-    throw new AppError(timedOut ? 504 : 502, timedOut ? 'UPSTREAM_TIMEOUT' : 'UPSTREAM_UNAVAILABLE', `${label} service is not reachable right now. Please try again.`);
+    throw new AppError(
+      timedOut ? 504 : 502,
+      timedOut ? 'UPSTREAM_TIMEOUT' : 'UPSTREAM_UNAVAILABLE',
+      `${label} service is not reachable right now. Please try again.`,
+    );
   }
 
   if (!response.ok) {
-    throw new AppError(502, 'UPSTREAM_ERROR', `${label} service responded with an error (status ${response.status}).`, { upstreamStatus: response.status });
+    throw new AppError(502, 'UPSTREAM_ERROR', `${label} service responded with an error (status ${response.status}).`, {
+      upstreamStatus: response.status,
+    });
   }
 
   try {

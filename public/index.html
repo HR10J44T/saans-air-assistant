@@ -1,241 +1,318 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Saans — Urban Air Quality Assistant</title>
-  <meta name="description" content="Personalised, explainable guidance for families living with winter smog: low-exposure routines, indoor air hacks and cleaner alternatives.">
-  <meta name="theme-color" content="#24313a">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css">
-  <script type="module" src="js/main.js"></script>
-</head>
-<body>
-  <a class="skip-link" href="#main">Skip to main content</a>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Saans — Urban Air Quality Assistant</title>
+    <meta
+      name="description"
+      content="Personalised, explainable guidance for families living with winter smog: low-exposure routines, indoor air hacks and cleaner alternatives."
+    />
+    <meta name="theme-color" content="#24313a" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="js/main.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
 
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <p class="brand"><span class="brand-mark" aria-hidden="true">◎</span> Saans</p>
-      <p class="tagline">Breathe easier through smog season</p>
-    </div>
-  </header>
-
-  <main id="main" class="wrap" tabindex="-1">
-    <section class="intro" aria-labelledby="intro-title">
-      <h1 id="intro-title">Your household’s clean-air plan for today</h1>
-      <p class="lede">Tell us where you are and how you live. Saans reads live pollution and the next 24 hours of forecast, then builds a routine that lowers what your family breathes — and shows the impact of every change.</p>
-    </section>
-
-    <form id="profile-form" class="card form-card" novalidate aria-describedby="form-help">
-      <p id="form-help" class="help">Fields marked <span aria-hidden="true">*</span><span class="visually-hidden">with an asterisk</span> are required. Nothing is stored on our server.</p>
-
-      <fieldset>
-        <legend>1. Location <span aria-hidden="true">*</span></legend>
-        <div class="row">
-          <div class="field grow">
-            <label for="place">City or neighbourhood</label>
-            <input id="place" name="place" type="search" autocomplete="address-level2" maxlength="80" placeholder="e.g. Gurugram, Lajpat Nagar, Lahore" aria-describedby="place-status">
-          </div>
-          <button type="button" id="search-btn" class="btn secondary">Search</button>
-          <button type="button" id="geo-btn" class="btn ghost">Use my location</button>
-        </div>
-        <p id="place-status" class="status" role="status" aria-live="polite"></p>
-        <div id="place-results" class="choices" role="radiogroup" aria-label="Matching places" hidden></div>
-        <div class="field">
-          <label for="standard">AQI scale</label>
-          <select id="standard" name="standard">
-            <option value="in">India National AQI (CPCB)</option>
-            <option value="us">US EPA AQI</option>
-          </select>
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend>2. Who lives with you?</legend>
-        <p class="help" id="household-help">Select anyone who is more sensitive to smog.</p>
-        <div class="checks" aria-describedby="household-help">
-          <label class="check"><input type="checkbox" name="children"> Children</label>
-          <label class="check"><input type="checkbox" name="elderly"> Older adults (65+)</label>
-          <label class="check"><input type="checkbox" name="respiratory"> Asthma / lung condition</label>
-          <label class="check"><input type="checkbox" name="heart"> Heart condition</label>
-          <label class="check"><input type="checkbox" name="pregnant"> Pregnancy</label>
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend>3. Daily travel</legend>
-        <div class="grid-3">
-          <div class="field">
-            <label for="commuteMode">Usual commute</label>
-            <select id="commuteMode" name="commuteMode">
-              <option value="car_petrol">Petrol car</option>
-              <option value="car_diesel">Diesel car</option>
-              <option value="car_ev">Electric car</option>
-              <option value="two_wheeler">Motorbike / scooter</option>
-              <option value="auto_cng">CNG auto-rickshaw</option>
-              <option value="bus">Bus</option>
-              <option value="metro">Metro / train</option>
-              <option value="bicycle">Bicycle</option>
-              <option value="walk">Walking</option>
-              <option value="work_from_home" selected>Work / study from home</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="distanceKm">One-way distance (km)</label>
-            <input id="distanceKm" name="distanceKm" type="number" inputmode="decimal" min="0" max="200" step="0.5" value="0" aria-describedby="distance-error">
-            <p id="distance-error" class="error" hidden></p>
-          </div>
-          <div class="field">
-            <label for="daysPerWeek">Days per week</label>
-            <input id="daysPerWeek" name="daysPerWeek" type="number" inputmode="numeric" min="0" max="7" step="1" value="5" aria-describedby="days-error">
-            <p id="days-error" class="error" hidden></p>
-          </div>
-        </div>
-        <div class="field">
-          <label for="exerciseTime">When do you usually exercise or walk outdoors?</label>
-          <select id="exerciseTime" name="exerciseTime">
-            <option value="none">I don’t usually</option>
-            <option value="morning">Morning</option>
-            <option value="evening">Evening</option>
-          </select>
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend>4. Home</legend>
-        <div class="grid-3">
-          <div class="field">
-            <label for="cookingFuel">Main cooking fuel</label>
-            <select id="cookingFuel" name="cookingFuel">
-              <option value="lpg">LPG cylinder</option>
-              <option value="png">Piped natural gas</option>
-              <option value="induction">Induction / electric</option>
-              <option value="biomass">Wood, dung or crop waste</option>
-              <option value="kerosene">Kerosene</option>
-              <option value="coal">Coal</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="heating">Winter heating</label>
-            <select id="heating" name="heating">
-              <option value="none">None</option>
-              <option value="electric">Electric heater</option>
-              <option value="heat_pump">Heat pump / inverter AC</option>
-              <option value="gas">Gas heater</option>
-              <option value="wood">Wood fire</option>
-              <option value="coal">Coal angithi / brazier</option>
-              <option value="kerosene">Kerosene heater</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="roomAreaM2">Bedroom size (m²)</label>
-            <input id="roomAreaM2" name="roomAreaM2" type="number" inputmode="decimal" min="4" max="200" step="1" value="12" aria-describedby="room-error">
-            <p id="room-error" class="error" hidden></p>
-          </div>
-        </div>
-        <div class="checks">
-          <label class="check"><input type="checkbox" name="hasAirPurifier"> We have an air purifier</label>
-          <label class="check"><input type="checkbox" name="smokingIndoors"> Someone smokes indoors</label>
-        </div>
-      </fieldset>
-
-      <fieldset id="ai-key-fieldset" hidden>
-        <legend>5. AI assistant (optional)</legend>
-        <p class="help" id="ai-key-help">This static version runs fully in your browser. Add your own Google Gemini API key to get an AI-written plan and chat; without it you get the rule-based plan. The key stays in this browser tab and is sent only to Google.</p>
-        <div class="field">
-          <label for="gemini-key">Gemini API key</label>
-          <input id="gemini-key" type="password" autocomplete="off" spellcheck="false" maxlength="100" aria-describedby="ai-key-help">
-        </div>
-      </fieldset>
-
-      <div class="form-actions">
-        <button type="submit" id="submit-btn" class="btn primary">Build my plan</button>
-        <p id="form-status" class="status" role="status" aria-live="polite"></p>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <p class="brand"><span class="brand-mark" aria-hidden="true">◎</span> Saans</p>
+        <p class="tagline">Breathe easier through smog season</p>
       </div>
-    </form>
+    </header>
 
-    <section id="results" class="results" aria-labelledby="results-title" hidden>
-      <h2 id="results-title" tabindex="-1">Today in <span id="results-place"></span></h2>
+    <main id="main" class="wrap" tabindex="-1">
+      <section class="intro" aria-labelledby="intro-title">
+        <h1 id="intro-title">Your household’s clean-air plan for today</h1>
+        <p class="lede">
+          Tell us where you are and how you live. Saans reads live pollution and the next 24 hours of forecast, then builds a routine that
+          lowers what your family breathes — and shows the impact of every change.
+        </p>
+      </section>
 
-      <div class="overview">
-        <article class="card aqi-card" id="aqi-card" aria-labelledby="aqi-label">
-          <p class="eyebrow" id="aqi-label">Air Quality Index</p>
-          <p class="aqi-value"><span id="aqi-value"></span> <span class="visually-hidden">—</span> <span id="aqi-category" class="aqi-category"></span></p>
-          <p id="aqi-standard" class="muted"></p>
-          <ul class="facts" id="aqi-facts"></ul>
+      <form id="profile-form" class="card form-card" novalidate aria-describedby="form-help">
+        <p id="form-help" class="help">
+          Fields marked <span aria-hidden="true">*</span><span class="visually-hidden">with an asterisk</span> are required. Nothing is
+          stored on our server.
+        </p>
+
+        <fieldset>
+          <legend>1. Location <span aria-hidden="true">*</span></legend>
+          <div class="row">
+            <div class="field grow">
+              <label for="place">City or neighbourhood</label>
+              <input
+                id="place"
+                name="place"
+                type="search"
+                autocomplete="address-level2"
+                maxlength="80"
+                placeholder="e.g. Gurugram, Lajpat Nagar, Lahore"
+                aria-describedby="place-status"
+              />
+            </div>
+            <button type="button" id="search-btn" class="btn secondary">Search</button>
+            <button type="button" id="geo-btn" class="btn ghost">Use my location</button>
+          </div>
+          <p id="place-status" class="status" role="status" aria-live="polite"></p>
+          <div id="place-results" class="choices" role="radiogroup" aria-label="Matching places" hidden></div>
+          <div class="field">
+            <label for="standard">AQI scale</label>
+            <select id="standard" name="standard">
+              <option value="in">India National AQI (CPCB)</option>
+              <option value="us">US EPA AQI</option>
+            </select>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>2. Who lives with you?</legend>
+          <p class="help" id="household-help">Select anyone who is more sensitive to smog.</p>
+          <div class="checks" aria-describedby="household-help">
+            <label class="check"><input type="checkbox" name="children" /> Children</label>
+            <label class="check"><input type="checkbox" name="elderly" /> Older adults (65+)</label>
+            <label class="check"><input type="checkbox" name="respiratory" /> Asthma / lung condition</label>
+            <label class="check"><input type="checkbox" name="heart" /> Heart condition</label>
+            <label class="check"><input type="checkbox" name="pregnant" /> Pregnancy</label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>3. Daily travel</legend>
+          <div class="grid-3">
+            <div class="field">
+              <label for="commuteMode">Usual commute</label>
+              <select id="commuteMode" name="commuteMode">
+                <option value="car_petrol">Petrol car</option>
+                <option value="car_diesel">Diesel car</option>
+                <option value="car_ev">Electric car</option>
+                <option value="two_wheeler">Motorbike / scooter</option>
+                <option value="auto_cng">CNG auto-rickshaw</option>
+                <option value="bus">Bus</option>
+                <option value="metro">Metro / train</option>
+                <option value="bicycle">Bicycle</option>
+                <option value="walk">Walking</option>
+                <option value="work_from_home" selected>Work / study from home</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="distanceKm">One-way distance (km)</label>
+              <input
+                id="distanceKm"
+                name="distanceKm"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                max="200"
+                step="0.5"
+                value="0"
+                aria-describedby="distance-error"
+              />
+              <p id="distance-error" class="error" hidden></p>
+            </div>
+            <div class="field">
+              <label for="daysPerWeek">Days per week</label>
+              <input
+                id="daysPerWeek"
+                name="daysPerWeek"
+                type="number"
+                inputmode="numeric"
+                min="0"
+                max="7"
+                step="1"
+                value="5"
+                aria-describedby="days-error"
+              />
+              <p id="days-error" class="error" hidden></p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="exerciseTime">When do you usually exercise or walk outdoors?</label>
+            <select id="exerciseTime" name="exerciseTime">
+              <option value="none">I don’t usually</option>
+              <option value="morning">Morning</option>
+              <option value="evening">Evening</option>
+            </select>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>4. Home</legend>
+          <div class="grid-3">
+            <div class="field">
+              <label for="cookingFuel">Main cooking fuel</label>
+              <select id="cookingFuel" name="cookingFuel">
+                <option value="lpg">LPG cylinder</option>
+                <option value="png">Piped natural gas</option>
+                <option value="induction">Induction / electric</option>
+                <option value="biomass">Wood, dung or crop waste</option>
+                <option value="kerosene">Kerosene</option>
+                <option value="coal">Coal</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="heating">Winter heating</label>
+              <select id="heating" name="heating">
+                <option value="none">None</option>
+                <option value="electric">Electric heater</option>
+                <option value="heat_pump">Heat pump / inverter AC</option>
+                <option value="gas">Gas heater</option>
+                <option value="wood">Wood fire</option>
+                <option value="coal">Coal angithi / brazier</option>
+                <option value="kerosene">Kerosene heater</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="roomAreaM2">Bedroom size (m²)</label>
+              <input
+                id="roomAreaM2"
+                name="roomAreaM2"
+                type="number"
+                inputmode="decimal"
+                min="4"
+                max="200"
+                step="1"
+                value="12"
+                aria-describedby="room-error"
+              />
+              <p id="room-error" class="error" hidden></p>
+            </div>
+          </div>
+          <div class="checks">
+            <label class="check"><input type="checkbox" name="hasAirPurifier" /> We have an air purifier</label>
+            <label class="check"><input type="checkbox" name="smokingIndoors" /> Someone smokes indoors</label>
+          </div>
+        </fieldset>
+
+        <fieldset id="ai-key-fieldset" hidden>
+          <legend>5. AI assistant (optional)</legend>
+          <p class="help" id="ai-key-help">
+            This static version runs fully in your browser. Add your own Google Gemini API key to get an AI-written plan and chat; without
+            it you get the rule-based plan. The key stays in this browser tab and is sent only to Google.
+          </p>
+          <div class="field">
+            <label for="gemini-key">Gemini API key</label>
+            <input id="gemini-key" type="password" autocomplete="off" spellcheck="false" maxlength="100" aria-describedby="ai-key-help" />
+          </div>
+        </fieldset>
+
+        <div class="form-actions">
+          <button type="submit" id="submit-btn" class="btn primary">Build my plan</button>
+          <p id="form-status" class="status" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+
+      <section id="results" class="results" aria-labelledby="results-title" hidden>
+        <h2 id="results-title" tabindex="-1">Today in <span id="results-place"></span></h2>
+
+        <div class="overview">
+          <article class="card aqi-card" id="aqi-card" aria-labelledby="aqi-label">
+            <p class="eyebrow" id="aqi-label">Air Quality Index</p>
+            <p class="aqi-value">
+              <span id="aqi-value"></span> <span class="visually-hidden">—</span> <span id="aqi-category" class="aqi-category"></span>
+            </p>
+            <p id="aqi-standard" class="muted"></p>
+            <ul class="facts" id="aqi-facts"></ul>
+          </article>
+
+          <article class="card summary-card" aria-labelledby="summary-title">
+            <p class="eyebrow" id="summary-title">Your summary <span id="plan-source" class="badge"></span></p>
+            <p id="plan-summary" class="summary"></p>
+            <p id="plan-notice" class="notice" hidden></p>
+          </article>
+        </div>
+
+        <article class="card" aria-labelledby="forecast-title">
+          <h3 id="forecast-title">Next 24 hours of PM2.5</h3>
+          <p id="window-text" class="muted"></p>
+          <div id="forecast-chart" class="chart"></div>
+          <details>
+            <summary>Show forecast as a table</summary>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Hourly PM2.5 forecast table">
+              <table>
+                <caption class="visually-hidden">
+                  Hourly PM2.5 forecast
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Time</th>
+                    <th scope="col">PM2.5 (µg/m³)</th>
+                  </tr>
+                </thead>
+                <tbody id="forecast-table"></tbody>
+              </table>
+            </div>
+          </details>
         </article>
 
-        <article class="card summary-card" aria-labelledby="summary-title">
-          <p class="eyebrow" id="summary-title">Your summary <span id="plan-source" class="badge"></span></p>
-          <p id="plan-summary" class="summary"></p>
-          <p id="plan-notice" class="notice" hidden></p>
+        <article class="card" aria-labelledby="routine-title">
+          <h3 id="routine-title">Low-exposure routine</h3>
+          <ol id="routine-list" class="routine"></ol>
         </article>
-      </div>
 
-      <article class="card" aria-labelledby="forecast-title">
-        <h3 id="forecast-title">Next 24 hours of PM2.5</h3>
-        <p id="window-text" class="muted"></p>
-        <div id="forecast-chart" class="chart"></div>
-        <details>
-          <summary>Show forecast as a table</summary>
-          <div class="table-scroll" tabindex="0" role="region" aria-label="Hourly PM2.5 forecast table">
+        <section class="card" aria-labelledby="recs-title">
+          <h3 id="recs-title">What to change — and what it achieves</h3>
+          <div class="filters" role="group" aria-label="Filter recommendations by topic" id="rec-filters"></div>
+          <ul id="rec-list" class="recs"></ul>
+        </section>
+
+        <article class="card" aria-labelledby="pollutants-title">
+          <h3 id="pollutants-title">Pollutants right now</h3>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Current pollutant concentrations">
             <table>
-              <caption class="visually-hidden">Hourly PM2.5 forecast</caption>
-              <thead><tr><th scope="col">Time</th><th scope="col">PM2.5 (µg/m³)</th></tr></thead>
-              <tbody id="forecast-table"></tbody>
+              <caption class="visually-hidden">
+                Current pollutant concentrations
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Pollutant</th>
+                  <th scope="col">Concentration</th>
+                </tr>
+              </thead>
+              <tbody id="pollutant-table"></tbody>
             </table>
           </div>
-        </details>
-      </article>
+          <p class="muted small" id="data-source"></p>
+        </article>
 
-      <article class="card" aria-labelledby="routine-title">
-        <h3 id="routine-title">Low-exposure routine</h3>
-        <ol id="routine-list" class="routine"></ol>
-      </article>
-
-      <section class="card" aria-labelledby="recs-title">
-        <h3 id="recs-title">What to change — and what it achieves</h3>
-        <div class="filters" role="group" aria-label="Filter recommendations by topic" id="rec-filters"></div>
-        <ul id="rec-list" class="recs"></ul>
-      </section>
-
-      <article class="card" aria-labelledby="pollutants-title">
-        <h3 id="pollutants-title">Pollutants right now</h3>
-        <div class="table-scroll" tabindex="0" role="region" aria-label="Current pollutant concentrations">
-          <table>
-            <caption class="visually-hidden">Current pollutant concentrations</caption>
-            <thead><tr><th scope="col">Pollutant</th><th scope="col">Concentration</th></tr></thead>
-            <tbody id="pollutant-table"></tbody>
-          </table>
-        </div>
-        <p class="muted small" id="data-source"></p>
-      </article>
-
-      <section class="card chat-card" aria-labelledby="chat-title">
-        <h3 id="chat-title">Ask Saans</h3>
-        <p class="help">Ask anything about today’s air, your home or your commute. Answers use your plan as context.</p>
-        <div id="chat-log" class="chat-log" role="log" aria-live="polite" aria-relevant="additions"></div>
-        <form id="chat-form" class="row" novalidate>
-          <div class="field grow">
-            <label for="chat-input" class="visually-hidden">Your question</label>
-            <input id="chat-input" type="text" maxlength="500" autocomplete="off" placeholder="Is it safe for my kids to play outside after school?">
+        <section class="card chat-card" aria-labelledby="chat-title">
+          <h3 id="chat-title">Ask Saans</h3>
+          <p class="help">Ask anything about today’s air, your home or your commute. Answers use your plan as context.</p>
+          <div id="chat-log" class="chat-log" role="log" aria-live="polite" aria-relevant="additions"></div>
+          <form id="chat-form" class="row" novalidate>
+            <div class="field grow">
+              <label for="chat-input" class="visually-hidden">Your question</label>
+              <input
+                id="chat-input"
+                type="text"
+                maxlength="500"
+                autocomplete="off"
+                placeholder="Is it safe for my kids to play outside after school?"
+              />
+            </div>
+            <button type="submit" id="chat-btn" class="btn primary">Ask</button>
+          </form>
+          <div class="suggestions" id="chat-suggestions">
+            <button type="button" class="chip" data-q="Which mask should we buy and how do we wear it?">Which mask?</button>
+            <button type="button" class="chip" data-q="When should I open the windows today?">When to open windows?</button>
+            <button type="button" class="chip" data-q="How can I cut my commute emissions this week?">Greener commute</button>
           </div>
-          <button type="submit" id="chat-btn" class="btn primary">Ask</button>
-        </form>
-        <div class="suggestions" id="chat-suggestions">
-          <button type="button" class="chip" data-q="Which mask should we buy and how do we wear it?">Which mask?</button>
-          <button type="button" class="chip" data-q="When should I open the windows today?">When to open windows?</button>
-          <button type="button" class="chip" data-q="How can I cut my commute emissions this week?">Greener commute</button>
-        </div>
+        </section>
       </section>
-    </section>
-  </main>
+    </main>
 
-  <footer class="site-footer">
-    <div class="wrap">
-      <p>Saans gives general guidance, not medical advice. In an emergency or with severe breathing difficulty, contact local emergency services.</p>
-      <p class="small">Air data: Open-Meteo (Copernicus CAMS). Impact figures are modelled estimates — see the project README for assumptions.</p>
-    </div>
-  </footer>
-</body>
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>
+          Saans gives general guidance, not medical advice. In an emergency or with severe breathing difficulty, contact local emergency
+          services.
+        </p>
+        <p class="small">
+          Air data: Open-Meteo (Copernicus CAMS). Impact figures are modelled estimates — see the project README for assumptions.
+        </p>
+      </div>
+    </footer>
+  </body>
 </html>

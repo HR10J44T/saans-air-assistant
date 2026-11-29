@@ -27,12 +27,21 @@ function defaultFetch(geminiText) {
     'air-quality-api.open-meteo.com': () => jsonResponse(openMeteoFixture({ pm25: 180 })),
     'geocoding-api.open-meteo.com': () => jsonResponse(geocodeFixture),
     'generativelanguage.googleapis.com': () =>
-      jsonResponse(geminiResponse(geminiText ?? JSON.stringify({ summary: 'Gemini summary', routine: [{ time: '13:00', activity: 'Walk', reason: 'Clean window' }] }))),
+      jsonResponse(
+        geminiResponse(
+          geminiText ??
+            JSON.stringify({ summary: 'Gemini summary', routine: [{ time: '13:00', activity: 'Walk', reason: 'Clean window' }] }),
+        ),
+      ),
   });
 }
 
 const post = (base, path, body, headers = {}) =>
-  fetch(`${base}${path}`, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body) });
+  fetch(`${base}${path}`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', ...headers },
+    body: typeof body === 'string' ? body : JSON.stringify(body),
+  });
 
 /** Raw request (lets us send paths fetch would normalise, like "/../"). */
 function rawGet(base, path) {
@@ -49,7 +58,9 @@ function rawGet(base, path) {
 
 describe('HTTP API (AI disabled)', () => {
   let ctx;
-  before(async () => { ctx = await start(); });
+  before(async () => {
+    ctx = await start();
+  });
   after(() => ctx.server.close());
 
   it('GET /api/health reports status and AI availability', async () => {
@@ -158,11 +169,20 @@ describe('HTTP API (AI disabled)', () => {
     const { hostname, port } = new URL(ctx.base);
     const payload = JSON.stringify({ profile: rawProfile() });
     const { encoding, body } = await new Promise((resolve, reject) => {
-      const req = request({ hostname, port, path: '/api/plan', method: 'POST', headers: { 'content-type': 'application/json', 'accept-encoding': 'gzip', 'content-length': Buffer.byteLength(payload) } }, (r) => {
-        const chunks = [];
-        r.on('data', (c) => chunks.push(c));
-        r.on('end', () => resolve({ encoding: r.headers['content-encoding'], body: Buffer.concat(chunks) }));
-      });
+      const req = request(
+        {
+          hostname,
+          port,
+          path: '/api/plan',
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'accept-encoding': 'gzip', 'content-length': Buffer.byteLength(payload) },
+        },
+        (r) => {
+          const chunks = [];
+          r.on('data', (c) => chunks.push(c));
+          r.on('end', () => resolve({ encoding: r.headers['content-encoding'], body: Buffer.concat(chunks) }));
+        },
+      );
       req.on('error', reject);
       req.end(payload);
     });

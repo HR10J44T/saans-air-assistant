@@ -34,8 +34,8 @@ const fmt = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
 const joinList = (items) => (items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`);
 
 /**
- * @param {ReturnType<import('./validation.js').validateProfile>} profile
- * @param {ReturnType<import('./assessment.js').assessAir>} assessment
+ * @param {ReturnType<typeof import('./validation.js').validateProfile>} profile
+ * @param {ReturnType<typeof import('./assessment.js').assessAir>} assessment
  * @param {{ time: string, pm2_5: number }[]} hourly
  */
 function buildContext(profile, assessment, hourly) {
@@ -99,7 +99,8 @@ function healthRecs({ level, sensitive, sensitiveText, profile, assessment }) {
       category: 'health',
       priority: 1,
       title: 'Keep the asthma / COPD plan within reach',
-      action: 'Carry reliever inhalers, take preventers as prescribed and contact a doctor if breathlessness, wheeze or chest tightness increases.',
+      action:
+        'Carry reliever inhalers, take preventers as prescribed and contact a doctor if breathlessness, wheeze or chest tightness increases.',
       why: 'Smog episodes are a common trigger for flare-ups; acting early prevents emergencies.',
     });
   }
@@ -266,7 +267,8 @@ function indoorRecs({ level, profile, assessment }) {
       category: 'indoor',
       priority: 1,
       title: 'Never burn coal, wood or kerosene in a closed room',
-      action: 'Stop using angithis, braziers or unvented heaters indoors — especially while sleeping. Switch to an electric heater or heat pump.',
+      action:
+        'Stop using angithis, braziers or unvented heaters indoors — especially while sleeping. Switch to an electric heater or heat pump.',
       why: 'These release carbon monoxide, which is odourless and can kill, plus large amounts of PM2.5 right where you breathe.',
       impact: { summary: 'Removes one of the largest indoor smoke sources and a life-threatening carbon-monoxide risk.' },
     });
@@ -278,7 +280,8 @@ function indoorRecs({ level, profile, assessment }) {
       category: 'indoor',
       priority: 1,
       title: 'Move to cleaner cooking fuel',
-      action: 'Switch from solid fuel or kerosene to LPG, piped gas or induction; until then cook with a chimney/exhaust fan running and keep children away from the stove.',
+      action:
+        'Switch from solid fuel or kerosene to LPG, piped gas or induction; until then cook with a chimney/exhaust fan running and keep children away from the stove.',
       why: 'The WHO ranks household solid-fuel smoke among the biggest health risks from air pollution.',
       impact: { summary: 'Cuts indoor smoke at its source — no purifier can keep up with an open fire indoors.' },
     });
@@ -317,9 +320,13 @@ function indoorRecs({ level, profile, assessment }) {
             category: 'indoor',
             priority: 2,
             title: 'Run your purifier where you sleep',
-            action: 'Keep the purifier in the bedroom with the door closed, on high for an hour before bed, and replace the filter on schedule.',
+            action:
+              'Keep the purifier in the bedroom with the door closed, on high for an hour before bed, and replace the filter on schedule.',
             why: 'You spend about a third of the day asleep; a closed clean room is where a purifier works best.',
-            impact: { summary: `For a ${fmt(home.roomAreaM2)} m² room a ~${benefit.cadr} m³/h purifier can cut indoor PM2.5 by about ${benefit.reductionPct}% (modelled).`, metrics },
+            impact: {
+              summary: `For a ${fmt(home.roomAreaM2)} m² room a ~${benefit.cadr} m³/h purifier can cut indoor PM2.5 by about ${benefit.reductionPct}% (modelled).`,
+              metrics,
+            },
           }
         : {
             id: 'clean-room',
@@ -328,7 +335,10 @@ function indoorRecs({ level, profile, assessment }) {
             title: 'Create one clean room',
             action: `Get a HEPA purifier with CADR ≈${benefit.cadr} m³/h for the bedroom — or build a low-cost DIY box-fan filter (four MERV-13 filters taped to a box fan).`,
             why: 'Filtering one closed room gives the family a refuge, especially at night.',
-            impact: { summary: `For a ${fmt(home.roomAreaM2)} m² room this can cut indoor PM2.5 by about ${benefit.reductionPct}% (modelled; real rooms leak more).`, metrics },
+            impact: {
+              summary: `For a ${fmt(home.roomAreaM2)} m² room this can cut indoor PM2.5 by about ${benefit.reductionPct}% (modelled; real rooms leak more).`,
+              metrics,
+            },
           },
     );
     recs.push({
@@ -373,7 +383,8 @@ function communityRecs({ level }) {
       category: 'community',
       priority: 3,
       title: 'Stop and report open burning',
-      action: 'Never burn leaves, garbage or crop waste; report open fires to your city or state pollution control board, and give night guards an electric heater instead of a bonfire.',
+      action:
+        'Never burn leaves, garbage or crop waste; report open fires to your city or state pollution control board, and give night guards an electric heater instead of a bonfire.',
       why: 'Open burning is a major and avoidable winter smog source that affects the whole neighbourhood.',
     },
   ];
@@ -381,8 +392,8 @@ function communityRecs({ level }) {
 
 /**
  * Generate prioritised, explainable recommendations.
- * @param {ReturnType<import('./validation.js').validateProfile>} profile
- * @param {ReturnType<import('./assessment.js').assessAir>} assessment
+ * @param {ReturnType<typeof import('./validation.js').validateProfile>} profile
+ * @param {ReturnType<typeof import('./assessment.js').assessAir>} assessment
  * @param {{ hourly?: { time: string, pm2_5: number }[], limit?: number }} [options]
  * @returns {Recommendation[]}
  */

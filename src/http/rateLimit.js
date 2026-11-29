@@ -30,5 +30,11 @@ export function createRateLimiter({ windowMs, max, now = Date.now, maxKeys = 10_
     };
   }
 
-  return { check, prune, get size() { return hits.size; } };
+  return {
+    check,
+    prune,
+    get size() {
+      return hits.size;
+    },
+  };
 }

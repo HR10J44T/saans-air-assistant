@@ -2,7 +2,14 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { compareCommute, suggestAlternative, weeklyCommute } from '../src/domain/emissions.js';
-import { cigaretteEquivalent, indoorPm25, inhaledDoseUg, percentReduction, purifierBenefit, recommendedCadr } from '../src/domain/exposure.js';
+import {
+  cigaretteEquivalent,
+  indoorPm25,
+  inhaledDoseUg,
+  percentReduction,
+  purifierBenefit,
+  recommendedCadr,
+} from '../src/domain/exposure.js';
 import { findWindow, pm25AtHour } from '../src/domain/forecast.js';
 
 describe('exposure model', () => {
@@ -87,7 +94,12 @@ describe('forecast windows', () => {
   }));
 
   it('finds the cleanest and worst daytime windows', () => {
-    assert.deepEqual(findWindow(hourly, { mode: 'cleanest' }), { start: '14:00', end: '16:00', startTime: '2026-11-29T14:00', avgPm25: 40 });
+    assert.deepEqual(findWindow(hourly, { mode: 'cleanest' }), {
+      start: '14:00',
+      end: '16:00',
+      startTime: '2026-11-29T14:00',
+      avgPm25: 40,
+    });
     assert.equal(findWindow(hourly, { mode: 'worst' })?.start, '07:00');
   });
 

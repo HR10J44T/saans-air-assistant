@@ -3,6 +3,8 @@
  * the *relative* effect of a choice understandable; they are documented in the README.
  */
 
+/** @typedef {'rest' | 'walking' | 'cycling' | 'running'} Activity */
+
 /** Approximate breathing (ventilation) rates in m³ of air per hour for an adult. */
 export const VENTILATION_M3_PER_HOUR = Object.freeze({
   rest: 0.5,
@@ -38,7 +40,7 @@ export function inhaledDoseUg(concentration, activity, hours) {
  * @param {number} [hours]
  */
 export function cigaretteEquivalent(pm25, hours = 24) {
-  return Math.round(((Math.max(0, pm25) / PM25_PER_CIGARETTE_DAY) * (hours / 24)) * 10) / 10;
+  return Math.round((Math.max(0, pm25) / PM25_PER_CIGARETTE_DAY) * (hours / 24) * 10) / 10;
 }
 
 /**

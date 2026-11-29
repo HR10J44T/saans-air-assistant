@@ -18,8 +18,7 @@ export const DEFAULT_MODEL = 'gemini-2.5-flash';
 export function createLocalApi({ getApiKey }) {
   const airQuality = createAirQualityService();
   const geocoder = createGeocodingService();
-  const advisor = () =>
-    createAdvisor({ airQuality, gemini: createGeminiClient({ apiKey: getApiKey(), model: DEFAULT_MODEL }) });
+  const advisor = () => createAdvisor({ airQuality, gemini: createGeminiClient({ apiKey: getApiKey(), model: DEFAULT_MODEL }) });
 
   return Object.freeze({
     geocode: async (query) => ({ results: await geocoder.search(validatePlaceQuery(query)) }),

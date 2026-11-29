@@ -2,12 +2,13 @@ const LEVELS = Object.freeze({ debug: 10, info: 20, warn: 30, error: 40, silent:
 
 /**
  * Minimal structured JSON logger. Output is compatible with Google Cloud Logging
- * (the `severity` field is recognised automatically on Cloud Run).
+ * (the `severity` field is recognised automatically on Cloud Run). The default sink
+ * writes one JSON line per entry to stdout and also works in the browser build.
  * Callers must never pass request bodies, API keys or other personal data as fields.
  *
  * @param {{ level?: string, sink?: (line: string) => void }} [options]
  */
-export function createLogger({ level = 'info', sink = (line) => process.stdout.write(`${line}\n`) } = {}) {
+export function createLogger({ level = 'info', sink = (line) => console.info(line) } = {}) {
   const threshold = LEVELS[level] ?? LEVELS.info;
 
   /** @param {keyof typeof LEVELS} lvl @param {string} message @param {Record<string, unknown>} [fields] */

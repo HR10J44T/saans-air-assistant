@@ -42,7 +42,8 @@ export const geocodeFixture = {
 };
 
 /** Minimal Response-like object. */
-export const jsonResponse = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+export const jsonResponse = (body, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
 /** Gemini generateContent response wrapping `text`. */
 export const geminiResponse = (text) => ({ candidates: [{ content: { parts: [{ text }] }, finishReason: 'STOP' }] });
