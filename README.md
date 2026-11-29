@@ -92,8 +92,8 @@ All numbers come from transparent, unit-tested formulas, so the model **cannot h
 **Prerequisites:** Node.js 20.11 or newer. No `npm install` is needed because there are no dependencies.
 
 ```bash
-git clone https://github.com/<your-username>/<your-repo>.git
-cd <your-repo>
+git clone https://github.com/HR10J44T/saans-air-assistant.git
+cd saans-air-assistant
 cp .env.example .env          # optional: add GEMINI_API_KEY
 export $(grep -v '^#' .env | xargs)   # or set variables in your shell
 npm start                     # http://localhost:8080
