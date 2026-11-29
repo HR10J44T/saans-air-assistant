@@ -1,0 +1,21 @@
+{
+  "name": "saans-urban-air-assistant",
+  "version": "1.0.0",
+  "description": "GenAI-powered assistant that helps families navigate winter smog with explainable, personalised low-exposure routines.",
+  "private": true,
+  "type": "module",
+  "main": "server.js",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "check": "node scripts/check.mjs",
+    "test": "node --test \"test/**/*.test.js\"",
+    "test:coverage": "node --test --experimental-test-coverage \"test/**/*.test.js\"",
+    "ci": "npm run check && npm test"
+  },
+  "keywords": ["air-quality", "smog", "aqi", "gemini", "genai", "pm2.5", "accessibility"],
+  "license": "MIT"
+}
