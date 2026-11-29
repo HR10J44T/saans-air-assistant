@@ -57,22 +57,45 @@ describe('validateProfile', () => {
   });
 
   it('rejects out-of-range coordinates and numbers', () => {
-    assertInvalid(() => validateProfile(rawProfile({ location: { lat: 91, lon: 0 } })), 'location.lat');
-    assertInvalid(() => validateProfile(rawProfile({ commute: { mode: 'bus', distanceKm: -1 } })), 'commute.distanceKm');
-    assertInvalid(() => validateProfile(rawProfile({ commute: { mode: 'bus', daysPerWeek: 2.5 } })), 'commute.daysPerWeek');
-    assertInvalid(() => validateProfile(rawProfile({ home: { roomAreaM2: 1 } })), 'home.roomAreaM2');
+    assertInvalid(
+      () => validateProfile(rawProfile({ location: { lat: 91, lon: 0 } })),
+      'location.lat',
+    );
+    assertInvalid(
+      () => validateProfile(rawProfile({ commute: { mode: 'bus', distanceKm: -1 } })),
+      'commute.distanceKm',
+    );
+    assertInvalid(
+      () => validateProfile(rawProfile({ commute: { mode: 'bus', daysPerWeek: 2.5 } })),
+      'commute.daysPerWeek',
+    );
+    assertInvalid(
+      () => validateProfile(rawProfile({ home: { roomAreaM2: 1 } })),
+      'home.roomAreaM2',
+    );
   });
 
   it('rejects unknown enum values and wrong types', () => {
-    assertInvalid(() => validateProfile(rawProfile({ commute: { mode: 'rocket' } })), 'commute.mode');
+    assertInvalid(
+      () => validateProfile(rawProfile({ commute: { mode: 'rocket' } })),
+      'commute.mode',
+    );
     assertInvalid(() => validateProfile(rawProfile({ standard: 'eu' })), 'standard');
-    assertInvalid(() => validateProfile(rawProfile({ household: { children: 'yes' } })), 'household.children');
-    assertInvalid(() => validateProfile(rawProfile({ location: { lat: 'abc', lon: 1 } })), 'location.lat');
+    assertInvalid(
+      () => validateProfile(rawProfile({ household: { children: 'yes' } })),
+      'household.children',
+    );
+    assertInvalid(
+      () => validateProfile(rawProfile({ location: { lat: 'abc', lon: 1 } })),
+      'location.lat',
+    );
   });
 
   it('reports every problem at once', () => {
     try {
-      validateProfile(rawProfile({ standard: 'x', exerciseTime: 'noon', location: { lat: 200, lon: 500 } }));
+      validateProfile(
+        rawProfile({ standard: 'x', exerciseTime: 'noon', location: { lat: 200, lon: 500 } }),
+      );
       assert.fail('should throw');
     } catch (err) {
       assert.ok(err.details.length >= 4);
@@ -80,9 +103,14 @@ describe('validateProfile', () => {
   });
 
   it('cleans control characters and limits text length', () => {
-    const p = validateProfile(rawProfile({ location: { name: 'Delhi\u0000\u0007', lat: 28.6, lon: 77.2 } }));
+    const p = validateProfile(
+      rawProfile({ location: { name: 'Delhi\u0000\u0007', lat: 28.6, lon: 77.2 } }),
+    );
     assert.equal(p.location.name, 'Delhi');
-    assertInvalid(() => validateProfile(rawProfile({ location: { name: 'x'.repeat(101), lat: 1, lon: 1 } })), 'location.name');
+    assertInvalid(
+      () => validateProfile(rawProfile({ location: { name: 'x'.repeat(101), lat: 1, lon: 1 } })),
+      'location.name',
+    );
   });
 });
 

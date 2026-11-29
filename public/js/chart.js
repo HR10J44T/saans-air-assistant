@@ -47,7 +47,9 @@ export function addHours(isoLocal, hours) {
 export function renderForecastChart(container, hourly, best, worst) {
   const data = hourly.slice(0, 24);
   if (data.length === 0) {
-    container.replaceChildren(el('p', { className: 'muted', text: 'No forecast is available for this location.' }));
+    container.replaceChildren(
+      el('p', { className: 'muted', text: 'No forecast is available for this location.' }),
+    );
     return;
   }
 
@@ -67,22 +69,51 @@ export function renderForecastChart(container, hourly, best, worst) {
     (best ? ` Cleanest daytime window ${best.start} to ${best.end}.` : '') +
     ` The dashed line marks the WHO 24-hour guideline of ${WHO_GUIDELINE} µg/m³.`;
 
-  const root = svg('svg', { viewBox: `0 0 ${width} ${height}`, role: 'img', 'aria-labelledby': 'chart-title chart-desc' });
-  root.append(svg('title', { id: 'chart-title' }, 'Hourly PM2.5 forecast'), svg('desc', { id: 'chart-desc' }, description));
+  const root = svg('svg', {
+    viewBox: `0 0 ${width} ${height}`,
+    role: 'img',
+    'aria-labelledby': 'chart-title chart-desc',
+  });
+  root.append(
+    svg('title', { id: 'chart-title' }, 'Hourly PM2.5 forecast'),
+    svg('desc', { id: 'chart-desc' }, description),
+  );
 
   for (const tick of [0, Math.round(max / 2), Math.round(max)]) {
-    root.append(svg('text', { x: pad.left - 6, y: y(tick) + 4, 'text-anchor': 'end', class: 'axis' }, String(tick)));
+    root.append(
+      svg(
+        'text',
+        { x: pad.left - 6, y: y(tick) + 4, 'text-anchor': 'end', class: 'axis' },
+        String(tick),
+      ),
+    );
   }
 
   data.forEach((d, i) => {
     const cls = inWindow(d.time, best) ? 'bar best' : inWindow(d.time, worst) ? 'bar worst' : 'bar';
     const barH = Math.max(1, pad.top + innerH - y(d.pm2_5));
-    const rect = svg('rect', { x: pad.left + i * barW + 1, y: y(d.pm2_5), width: Math.max(1, barW - 2), height: barH, rx: 2, class: cls });
+    const rect = svg('rect', {
+      x: pad.left + i * barW + 1,
+      y: y(d.pm2_5),
+      width: Math.max(1, barW - 2),
+      height: barH,
+      rx: 2,
+      class: cls,
+    });
     rect.append(svg('title', {}, `${d.time.slice(11)} — ${d.pm2_5} µg/m³`));
     root.append(rect);
     if (i % 3 === 0) {
       root.append(
-        svg('text', { x: pad.left + i * barW + barW / 2, y: height - 8, 'text-anchor': 'middle', class: 'axis' }, d.time.slice(11, 13)),
+        svg(
+          'text',
+          {
+            x: pad.left + i * barW + barW / 2,
+            y: height - 8,
+            'text-anchor': 'middle',
+            class: 'axis',
+          },
+          d.time.slice(11, 13),
+        ),
       );
     }
   });
@@ -90,7 +121,11 @@ export function renderForecastChart(container, hourly, best, worst) {
   const gy = y(WHO_GUIDELINE);
   root.append(
     svg('line', { x1: pad.left, x2: width - pad.right, y1: gy, y2: gy, class: 'guide' }),
-    svg('text', { x: width - pad.right, y: gy - 5, 'text-anchor': 'end', class: 'guide-label' }, 'WHO guideline'),
+    svg(
+      'text',
+      { x: width - pad.right, y: gy - 5, 'text-anchor': 'end', class: 'guide-label' },
+      'WHO guideline',
+    ),
   );
 
   const legend = el('ul', { className: 'legend', 'aria-hidden': 'true' }, [

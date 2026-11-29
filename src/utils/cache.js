@@ -10,7 +10,9 @@ export class TtlCache {
    * @param {{ ttlMs: number, maxEntries?: number, now?: () => number }} options
    */
   constructor({ ttlMs, maxEntries = 500, now = Date.now }) {
-    if (!Number.isFinite(ttlMs) || ttlMs <= 0) throw new RangeError('ttlMs must be a positive number');
+    if (!Number.isFinite(ttlMs) || ttlMs <= 0) {
+      throw new RangeError('ttlMs must be a positive number');
+    }
     this.ttlMs = ttlMs;
     this.maxEntries = maxEntries;
     this.now = now;

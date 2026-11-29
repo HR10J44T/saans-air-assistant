@@ -1,3 +1,4 @@
+import { LEVEL } from './aqi.js';
 import { inhaledDoseUg } from './exposure.js';
 
 /**
@@ -16,19 +17,95 @@ import { inhaledDoseUg } from './exposure.js';
 
 /** @type {Readonly<Record<'car_petrol'|'car_diesel'|'car_ev'|'two_wheeler'|'auto_cng'|'bus'|'metro'|'bicycle'|'walk'|'work_from_home', CommuteMode>>} */
 export const COMMUTE_MODES = Object.freeze({
-  car_petrol: { label: 'Petrol car', co2GPerKm: 170, pm25MgPerKm: 4, speedKmh: 22, exposureFactor: 0.7, activity: 'rest' },
-  car_diesel: { label: 'Diesel car', co2GPerKm: 180, pm25MgPerKm: 30, speedKmh: 22, exposureFactor: 0.7, activity: 'rest' },
-  car_ev: { label: 'Electric car', co2GPerKm: 100, pm25MgPerKm: 0, speedKmh: 22, exposureFactor: 0.7, activity: 'rest' },
-  two_wheeler: { label: 'Motorbike / scooter', co2GPerKm: 50, pm25MgPerKm: 10, speedKmh: 25, exposureFactor: 1.2, activity: 'rest' },
-  auto_cng: { label: 'CNG auto-rickshaw', co2GPerKm: 60, pm25MgPerKm: 3, speedKmh: 20, exposureFactor: 1.2, activity: 'rest' },
-  bus: { label: 'Bus', co2GPerKm: 30, pm25MgPerKm: 3, speedKmh: 16, exposureFactor: 0.9, activity: 'rest' },
-  metro: { label: 'Metro / train', co2GPerKm: 25, pm25MgPerKm: 0, speedKmh: 32, exposureFactor: 0.6, activity: 'rest' },
-  bicycle: { label: 'Bicycle', co2GPerKm: 0, pm25MgPerKm: 0, speedKmh: 13, exposureFactor: 1.0, activity: 'cycling' },
-  walk: { label: 'Walking', co2GPerKm: 0, pm25MgPerKm: 0, speedKmh: 4.5, exposureFactor: 1.0, activity: 'walking' },
-  work_from_home: { label: 'Work / study from home', co2GPerKm: 0, pm25MgPerKm: 0, speedKmh: 0, exposureFactor: 0, activity: 'rest' },
+  car_petrol: {
+    label: 'Petrol car',
+    co2GPerKm: 170,
+    pm25MgPerKm: 4,
+    speedKmh: 22,
+    exposureFactor: 0.7,
+    activity: 'rest',
+  },
+  car_diesel: {
+    label: 'Diesel car',
+    co2GPerKm: 180,
+    pm25MgPerKm: 30,
+    speedKmh: 22,
+    exposureFactor: 0.7,
+    activity: 'rest',
+  },
+  car_ev: {
+    label: 'Electric car',
+    co2GPerKm: 100,
+    pm25MgPerKm: 0,
+    speedKmh: 22,
+    exposureFactor: 0.7,
+    activity: 'rest',
+  },
+  two_wheeler: {
+    label: 'Motorbike / scooter',
+    co2GPerKm: 50,
+    pm25MgPerKm: 10,
+    speedKmh: 25,
+    exposureFactor: 1.2,
+    activity: 'rest',
+  },
+  auto_cng: {
+    label: 'CNG auto-rickshaw',
+    co2GPerKm: 60,
+    pm25MgPerKm: 3,
+    speedKmh: 20,
+    exposureFactor: 1.2,
+    activity: 'rest',
+  },
+  bus: {
+    label: 'Bus',
+    co2GPerKm: 30,
+    pm25MgPerKm: 3,
+    speedKmh: 16,
+    exposureFactor: 0.9,
+    activity: 'rest',
+  },
+  metro: {
+    label: 'Metro / train',
+    co2GPerKm: 25,
+    pm25MgPerKm: 0,
+    speedKmh: 32,
+    exposureFactor: 0.6,
+    activity: 'rest',
+  },
+  bicycle: {
+    label: 'Bicycle',
+    co2GPerKm: 0,
+    pm25MgPerKm: 0,
+    speedKmh: 13,
+    exposureFactor: 1.0,
+    activity: 'cycling',
+  },
+  walk: {
+    label: 'Walking',
+    co2GPerKm: 0,
+    pm25MgPerKm: 0,
+    speedKmh: 4.5,
+    exposureFactor: 1.0,
+    activity: 'walking',
+  },
+  work_from_home: {
+    label: 'Work / study from home',
+    co2GPerKm: 0,
+    pm25MgPerKm: 0,
+    speedKmh: 0,
+    exposureFactor: 0,
+    activity: 'rest',
+  },
 });
 
-export const HIGH_EMISSION_MODES = Object.freeze(['car_petrol', 'car_diesel', 'car_ev', 'two_wheeler', 'auto_cng']);
+export const HIGH_EMISSION_MODES = Object.freeze([
+  'car_petrol',
+  'car_diesel',
+  'car_ev',
+  'two_wheeler',
+  'auto_cng',
+]);
 export const OPEN_AIR_MODES = Object.freeze(['two_wheeler', 'auto_cng', 'bicycle', 'walk']);
 export const CAR_MODES = Object.freeze(['car_petrol', 'car_diesel', 'car_ev']);
 
@@ -51,7 +128,9 @@ export function weeklyCommute({ mode, distanceKm, daysPerWeek }, ambientPm25) {
     weeklyHours: round1(weeklyHours),
     co2Kg: round1((weeklyKm * spec.co2GPerKm) / 1000),
     tailpipePm25G: round1((weeklyKm * spec.pm25MgPerKm) / 1000),
-    inhaledPm25Ug: Math.round(inhaledDoseUg(ambientPm25 * spec.exposureFactor, spec.activity, weeklyHours)),
+    inhaledPm25Ug: Math.round(
+      inhaledDoseUg(ambientPm25 * spec.exposureFactor, spec.activity, weeklyHours),
+    ),
   };
 }
 
@@ -68,7 +147,7 @@ export function weeklyCommute({ mode, distanceKm, daysPerWeek }, ambientPm25) {
 export function suggestAlternative(mode, distanceKm, level) {
   if (!HIGH_EMISSION_MODES.includes(mode) || distanceKm <= 0) return null;
   if (distanceKm <= 1.5) return 'walk';
-  if (level >= 3) return 'metro';
+  if (level >= LEVEL.UNHEALTHY) return 'metro';
   if (distanceKm <= 6) return 'bicycle';
   return 'metro';
 }

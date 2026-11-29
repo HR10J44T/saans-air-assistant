@@ -16,7 +16,9 @@ export function loadConfig(env = process.env) {
   return Object.freeze({
     port: intInRange(env.PORT, 8080, 1, 65535),
     host: (env.HOST ?? '').trim() || '0.0.0.0',
-    logLevel: ['debug', 'info', 'warn', 'error', 'silent'].includes(env.LOG_LEVEL) ? env.LOG_LEVEL : 'info',
+    logLevel: ['debug', 'info', 'warn', 'error', 'silent'].includes(env.LOG_LEVEL)
+      ? env.LOG_LEVEL
+      : 'info',
     geminiApiKey: (env.GEMINI_API_KEY ?? '').trim(),
     geminiModel: MODEL_NAME.test(model) ? model : 'gemini-2.5-flash',
     trustProxy: env.TRUST_PROXY === 'true',

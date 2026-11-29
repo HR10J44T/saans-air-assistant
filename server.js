@@ -7,8 +7,14 @@ const logger = createLogger({ level: config.logLevel });
 const { server, aiEnabled } = createApp({ config, logger });
 
 server.listen(config.port, config.host, () => {
-  logger.info('Saans server started', { port: config.port, aiEnabled, model: aiEnabled ? config.geminiModel : undefined });
-  if (!aiEnabled) logger.warn('GEMINI_API_KEY is not set: running with the rule-based planner only');
+  logger.info('Saans server started', {
+    port: config.port,
+    aiEnabled,
+    model: aiEnabled ? config.geminiModel : undefined,
+  });
+  if (!aiEnabled) {
+    logger.warn('GEMINI_API_KEY is not set: running with the rule-based planner only');
+  }
 });
 
 /** Graceful shutdown: stop accepting connections, let in-flight requests finish. */

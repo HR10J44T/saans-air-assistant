@@ -17,7 +17,12 @@ const MAX_FIELD = 300;
 const MAX_ANSWER = 1500;
 
 /** Normalise loose model output such as "7:00" to "07:00". */
-const normaliseTime = (t) => (typeof t === 'string' && /^\d:\d\d$/.test(t.trim()) ? `0${t.trim()}` : typeof t === 'string' ? t.trim() : '');
+const normaliseTime = (t) =>
+  typeof t === 'string' && /^\d:\d\d$/.test(t.trim())
+    ? `0${t.trim()}`
+    : typeof t === 'string'
+      ? t.trim()
+      : '';
 const clip = (text, max) => (text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text);
 
 /**
@@ -27,16 +32,26 @@ const clip = (text, max) => (text.length > max ? `${text.slice(0, max - 1).trimE
  */
 export function parseAiPlan(text) {
   const json = JSON.parse(text.replace(/^```(?:json)?\s*|\s*```$/g, ''));
-  if (typeof json?.summary !== 'string' || json.summary.trim().length === 0) throw new Error('summary missing');
+  if (typeof json?.summary !== 'string' || json.summary.trim().length === 0) {
+    throw new Error('summary missing');
+  }
   if (!Array.isArray(json.routine) || json.routine.length === 0) throw new Error('routine missing');
 
   const routine = json.routine.slice(0, 8).map((item) => {
     const time = normaliseTime(item?.time);
     if (!TIME_PATTERN.test(time)) throw new Error('invalid routine time');
-    if (typeof item.activity !== 'string' || typeof item.reason !== 'string' || !item.activity.trim()) {
+    if (
+      typeof item.activity !== 'string' ||
+      typeof item.reason !== 'string' ||
+      !item.activity.trim()
+    ) {
       throw new Error('invalid routine item');
     }
-    return { time, activity: clip(item.activity.trim(), MAX_FIELD), reason: clip(item.reason.trim(), MAX_FIELD) };
+    return {
+      time,
+      activity: clip(item.activity.trim(), MAX_FIELD),
+      reason: clip(item.reason.trim(), MAX_FIELD),
+    };
   });
   routine.sort((a, b) => a.time.localeCompare(b.time));
   return { summary: clip(json.summary.trim(), MAX_SUMMARY), routine };
@@ -100,7 +115,13 @@ const SYNONYMS = Object.freeze({
 /** @param {string} question */
 function keywords(question) {
   const words = question.toLowerCase().match(/[\p{L}\d]+/gu) ?? [];
-  return [...new Set(words.filter((w) => w.length >= 3 && !STOP_WORDS.has(w)).flatMap((w) => [w, ...(SYNONYMS[w] ?? [])]))];
+  return [
+    ...new Set(
+      words
+        .filter((w) => w.length >= 3 && !STOP_WORDS.has(w))
+        .flatMap((w) => [w, ...(SYNONYMS[w] ?? [])]),
+    ),
+  ];
 }
 
 /** Keyword-matched answer from the deterministic recommendations (offline mode). */
@@ -118,8 +139,12 @@ export function fallbackAnswer(profile, question, { assessment, recommendations 
   const picks = scored.length > 0 ? scored : recommendations.slice(0, 2);
 
   const { aqi, pm25 } = assessment;
-  const lines = [`Right now in ${profile.location.name} the AQI is ${aqi.value} (${aqi.category}) with PM2.5 at ${pm25} µg/m³.`];
-  for (const rec of picks) lines.push(`- ${rec.title}: ${rec.action}${rec.impact ? ` ${rec.impact.summary}` : ''}`);
+  const lines = [
+    `Right now in ${profile.location.name} the AQI is ${aqi.value} (${aqi.category}) with PM2.5 at ${pm25} µg/m³.`,
+  ];
+  for (const rec of picks) {
+    lines.push(`- ${rec.title}: ${rec.action}${rec.impact ? ` ${rec.impact.summary}` : ''}`);
+  }
   return lines.join('\n');
 }
 
@@ -138,7 +163,11 @@ export function createAdvisor({ airQuality, gemini, logger = silentLogger }) {
   }
 
   async function aiPlan(profile, analysis) {
-    const fallback = { summary: fallbackSummary(profile, analysis), routine: analysis.routine, source: 'rules' };
+    const fallback = {
+      summary: fallbackSummary(profile, analysis),
+      routine: analysis.routine,
+      source: 'rules',
+    };
     if (!gemini.enabled) return fallback;
     try {
       const text = await gemini.generate({
@@ -148,8 +177,14 @@ export function createAdvisor({ airQuality, gemini, logger = silentLogger }) {
       });
       return { ...parseAiPlan(text), source: 'gemini', model: gemini.model };
     } catch (err) {
-      logger.warn('AI plan unavailable, using rule-based plan', { reason: err?.code ?? err?.message });
-      return { ...fallback, notice: 'The AI planner is unavailable right now, so this plan was built by the rule engine.' };
+      logger.warn('AI plan unavailable, using rule-based plan', {
+        reason: err?.code ?? err?.message,
+      });
+      return {
+        ...fallback,
+        notice:
+          'The AI planner is unavailable right now, so this plan was built by the rule engine.',
+      };
     }
   }
 
@@ -181,7 +216,9 @@ export function createAdvisor({ airQuality, gemini, logger = silentLogger }) {
           });
           return { answer: clip(text, MAX_ANSWER), source: 'gemini', model: gemini.model };
         } catch (err) {
-          logger.warn('AI chat unavailable, using rule-based answer', { reason: err?.code ?? err?.message });
+          logger.warn('AI chat unavailable, using rule-based answer', {
+            reason: err?.code ?? err?.message,
+          });
         }
       }
       return { answer: fallbackAnswer(profile, question, analysis), source: 'rules' };

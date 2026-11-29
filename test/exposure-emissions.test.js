@@ -68,14 +68,22 @@ describe('commute emissions', () => {
   it('suggests context-aware alternatives', () => {
     assert.equal(suggestAlternative('car_petrol', 1, 4), 'walk');
     assert.equal(suggestAlternative('car_petrol', 4, 1), 'bicycle');
-    assert.equal(suggestAlternative('car_petrol', 4, 3), 'metro', 'avoid active travel in heavy smog');
+    assert.equal(
+      suggestAlternative('car_petrol', 4, 3),
+      'metro',
+      'avoid active travel in heavy smog',
+    );
     assert.equal(suggestAlternative('two_wheeler', 15, 0), 'metro');
     assert.equal(suggestAlternative('metro', 15, 0), null);
     assert.equal(suggestAlternative('car_diesel', 0, 2), null);
   });
 
   it('reports positive savings when switching car → metro', () => {
-    const cmp = compareCommute({ mode: 'car_diesel', distanceKm: 12, daysPerWeek: 5 }, 'metro', 180);
+    const cmp = compareCommute(
+      { mode: 'car_diesel', distanceKm: 12, daysPerWeek: 5 },
+      'metro',
+      180,
+    );
     assert.ok(cmp.co2SavedKg > 0);
     assert.ok(cmp.tailpipePm25SavedG > 0);
     assert.equal(cmp.co2SavedKgPerYear, Math.round(cmp.co2SavedKg * 52));
@@ -83,7 +91,11 @@ describe('commute emissions', () => {
   });
 
   it('rejects unknown modes', () => {
-    assert.throws(() => weeklyCommute({ mode: /** @type {any} */ ('rocket'), distanceKm: 1, daysPerWeek: 1 }, 10), RangeError);
+    assert.throws(
+      () =>
+        weeklyCommute({ mode: /** @type {any} */ ('rocket'), distanceKm: 1, daysPerWeek: 1 }, 10),
+      RangeError,
+    );
   });
 });
 

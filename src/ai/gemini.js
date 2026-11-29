@@ -10,7 +10,13 @@ export const GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta
  *
  * @param {{ apiKey?: string, model: string, fetchImpl?: typeof fetch, timeoutMs?: number, baseUrl?: string }} options
  */
-export function createGeminiClient({ apiKey = '', model, fetchImpl = globalThis.fetch, timeoutMs = 20_000, baseUrl = GEMINI_BASE_URL }) {
+export function createGeminiClient({
+  apiKey = '',
+  model,
+  fetchImpl = globalThis.fetch,
+  timeoutMs = 20_000,
+  baseUrl = GEMINI_BASE_URL,
+}) {
   const enabled = apiKey.length > 0;
 
   /**
@@ -18,8 +24,16 @@ export function createGeminiClient({ apiKey = '', model, fetchImpl = globalThis.
    *   temperature?: number, maxOutputTokens?: number }} request
    * @returns {Promise<string>} the model's text output
    */
-  async function generate({ systemInstruction, userText, responseSchema, temperature = 0.4, maxOutputTokens = 1200 }) {
-    if (!enabled) throw new AppError(503, 'AI_DISABLED', 'The AI assistant is not configured on this server.');
+  async function generate({
+    systemInstruction,
+    userText,
+    responseSchema,
+    temperature = 0.4,
+    maxOutputTokens = 1200,
+  }) {
+    if (!enabled) {
+      throw new AppError(503, 'AI_DISABLED', 'The AI assistant is not configured on this server.');
+    }
 
     const generationConfig = { temperature, maxOutputTokens };
     if (responseSchema) {
@@ -30,19 +44,23 @@ export function createGeminiClient({ apiKey = '', model, fetchImpl = globalThis.
     // output budget. Our prompts are fully grounded, so thinking is disabled for them.
     if (/^gemini-2\.5-flash/.test(model)) generationConfig.thinkingConfig = { thinkingBudget: 0 };
 
-    const data = await fetchJson(fetchImpl, `${baseUrl}/${encodeURIComponent(model)}:generateContent`, {
-      timeoutMs,
-      label: 'AI',
-      init: {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemInstruction }] },
-          contents: [{ role: 'user', parts: [{ text: userText }] }],
-          generationConfig,
-        }),
+    const data = await fetchJson(
+      fetchImpl,
+      `${baseUrl}/${encodeURIComponent(model)}:generateContent`,
+      {
+        timeoutMs,
+        label: 'AI',
+        init: {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemInstruction }] },
+            contents: [{ role: 'user', parts: [{ text: userText }] }],
+            generationConfig,
+          }),
+        },
       },
-    });
+    );
 
     const candidate = data?.candidates?.[0];
     const text = (candidate?.content?.parts ?? [])

@@ -26,6 +26,9 @@ export const byId = (id) => /** @type {HTMLElement} */ (document.getElementById(
 
 /** Show a status message, optionally as an error. */
 export function setStatus(node, message, { error = false, busy = false } = {}) {
-  node.replaceChildren(...(busy ? [el('span', { className: 'spinner', 'aria-hidden': 'true' })] : []), message);
+  node.replaceChildren(
+    ...(busy ? [el('span', { className: 'spinner', 'aria-hidden': 'true' })] : []),
+    message,
+  );
   node.classList.toggle('is-error', error);
 }

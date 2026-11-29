@@ -11,7 +11,12 @@ const scenario = (pm25, overrides) => {
   const air = normalizeAirQuality(openMeteoFixture({ pm25, amplitude: Math.min(pm25 * 0.4, 70) }));
   const p = profile(overrides);
   const assessment = assessAir(air, p.standard);
-  return { air, p, assessment, recs: generateRecommendations(p, assessment, { hourly: air.hourly }) };
+  return {
+    air,
+    p,
+    assessment,
+    recs: generateRecommendations(p, assessment, { hourly: air.hourly }),
+  };
 };
 const ids = (recs) => recs.map((r) => r.id);
 
@@ -27,7 +32,9 @@ describe('recommendation engine', () => {
     for (let i = 1; i < recs.length; i += 1) {
       const [a, b] = [recs[i - 1], recs[i]];
       assert.ok(
-        a.priority < b.priority || (a.priority === b.priority && CATEGORY_ORDER.indexOf(a.category) <= CATEGORY_ORDER.indexOf(b.category)),
+        a.priority < b.priority ||
+          (a.priority === b.priority &&
+            CATEGORY_ORDER.indexOf(a.category) <= CATEGORY_ORDER.indexOf(b.category)),
       );
     }
   });
@@ -93,18 +100,27 @@ describe('recommendation engine', () => {
   });
 
   it('advises cleaner routes for open-air commuters', () => {
-    assert.ok(ids(scenario(150, { commute: { mode: 'bicycle', distanceKm: 5, daysPerWeek: 5 } }).recs).includes('cleaner-route'));
+    assert.ok(
+      ids(
+        scenario(150, { commute: { mode: 'bicycle', distanceKm: 5, daysPerWeek: 5 } }).recs,
+      ).includes('cleaner-route'),
+    );
   });
 
   it('skips commute advice for people working from home', () => {
-    const { recs } = scenario(180, { commute: { mode: 'work_from_home', distanceKm: 10, daysPerWeek: 5 } });
+    const { recs } = scenario(180, {
+      commute: { mode: 'work_from_home', distanceKm: 10, daysPerWeek: 5 },
+    });
     assert.ok(!recs.some((r) => r.category === 'commute'));
   });
 
   it('respects the limit option', () => {
     const p = profile();
     const air = normalizeAirQuality(openMeteoFixture({ pm25: 200 }));
-    assert.equal(generateRecommendations(p, assessAir(air, 'in'), { hourly: air.hourly, limit: 3 }).length, 3);
+    assert.equal(
+      generateRecommendations(p, assessAir(air, 'in'), { hourly: air.hourly, limit: 3 }).length,
+      3,
+    );
   });
 });
 
@@ -131,15 +147,23 @@ describe('daily routine', () => {
     assert.match(routine[0].activity, /Open windows/);
     assert.ok(routine.some((r) => /already low-emission/.test(r.reason)));
     assert.ok(routine.some((r) => /purifier to the bedroom/.test(r.activity)));
-    assert.ok(!routine.some((r) => /Stay indoors/.test(r.activity)), 'no smog-peak warning on clean days');
+    assert.ok(
+      !routine.some((r) => /Stay indoors/.test(r.activity)),
+      'no smog-peak warning on clean days',
+    );
 
     const severe = scenario(180, { home: { hasAirPurifier: true } });
-    assert.match(buildDailyRoutine(severe.p, severe.assessment).find((r) => r.time === '06:30').activity, /purifier/);
+    assert.match(
+      buildDailyRoutine(severe.p, severe.assessment).find((r) => r.time === '06:30').activity,
+      /purifier/,
+    );
   });
 
   it('includes the commute only for commuters', () => {
     const commuter = scenario(180);
-    const home = scenario(180, { commute: { mode: 'work_from_home', distanceKm: 0, daysPerWeek: 0 } });
+    const home = scenario(180, {
+      commute: { mode: 'work_from_home', distanceKm: 0, daysPerWeek: 0 },
+    });
     assert.ok(buildDailyRoutine(commuter.p, commuter.assessment).some((r) => r.time === '08:30'));
     assert.ok(!buildDailyRoutine(home.p, home.assessment).some((r) => r.time === '08:30'));
   });

@@ -74,14 +74,17 @@ All numbers come from transparent, unit-tested formulas, so the model **cannot h
 ```
 ├── server.js                 # entry point: config, listen, graceful shutdown
 ├── src/
-│   ├── app.js                # routing, error handling, HTTP wiring
+│   ├── app.js                # HTTP wiring: security headers, rate limits, API vs static dispatch
+│   ├── routes.js             # API route table (validate → service → respond)
 │   ├── config.js             # validated env configuration
 │   ├── ai/                   # Gemini client + prompt construction
-│   ├── domain/               # pure, tested business logic
-│   ├── http/                 # security headers, body parser, rate limiter, static files
+│   ├── domain/               # pure, tested business logic (AQI, exposure, emissions, routine)
+│   │   └── rules/            # recommendation rules, one module per category
+│   ├── http/                 # security headers, body parser, rate limiter, JSON/error responses, static files
 │   ├── services/             # upstream clients + advisor orchestration
 │   └── utils/                # cache, logger, errors
-├── public/                   # index.html, styles.css, js/ (api, dom, chart, render, storage, main)
+├── public/                   # index.html, styles.css, js/ (main, api, local-api, location,
+│                             #   profileForm, render, chart, chat, dom, storage)
 ├── test/                     # node:test unit + HTTP integration tests (mocked upstreams)
 ├── scripts/check.mjs         # syntax check, lint rules, secret scan
 ├── scripts/build-pages.mjs   # static GitHub Pages build → dist/

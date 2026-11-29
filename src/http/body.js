@@ -14,14 +14,24 @@ export async function readJsonBody(req, { limitBytes = DEFAULT_BODY_LIMIT } = {}
   }
   const declared = Number(req.headers['content-length']);
   if (Number.isFinite(declared) && declared > limitBytes) {
-    throw new AppError(413, 'PAYLOAD_TOO_LARGE', `Request body must be at most ${limitBytes} bytes.`);
+    throw new AppError(
+      413,
+      'PAYLOAD_TOO_LARGE',
+      `Request body must be at most ${limitBytes} bytes.`,
+    );
   }
 
   const chunks = [];
   let size = 0;
   for await (const chunk of req) {
     size += chunk.length;
-    if (size > limitBytes) throw new AppError(413, 'PAYLOAD_TOO_LARGE', `Request body must be at most ${limitBytes} bytes.`);
+    if (size > limitBytes) {
+      throw new AppError(
+        413,
+        'PAYLOAD_TOO_LARGE',
+        `Request body must be at most ${limitBytes} bytes.`,
+      );
+    }
     chunks.push(chunk);
   }
   if (size === 0) throw badRequest('Request body is empty.');

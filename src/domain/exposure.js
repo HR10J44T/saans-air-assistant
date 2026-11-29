@@ -63,7 +63,8 @@ export function indoorPm25({
   roomVolumeM3 = 12 * DEFAULT_CEILING_M,
   indoorSourceUgPerHour = 0,
 }) {
-  const numerator = penetration * airExchangePerHour * outdoorPm25 + indoorSourceUgPerHour / roomVolumeM3;
+  const numerator =
+    penetration * airExchangePerHour * outdoorPm25 + indoorSourceUgPerHour / roomVolumeM3;
   const removal = airExchangePerHour + depositionPerHour + cadrM3PerHour / roomVolumeM3;
   return Math.round((numerator / removal) * 10) / 10;
 }
@@ -86,7 +87,12 @@ export function purifierBenefit(outdoorPm25, roomAreaM2) {
   const cadr = recommendedCadr(roomAreaM2);
   const without = indoorPm25({ outdoorPm25, roomVolumeM3 });
   const withPurifier = indoorPm25({ outdoorPm25, roomVolumeM3, cadrM3PerHour: cadr });
-  return { cadr, without, with: withPurifier, reductionPct: percentReduction(without, withPurifier) };
+  return {
+    cadr,
+    without,
+    with: withPurifier,
+    reductionPct: percentReduction(without, withPurifier),
+  };
 }
 
 /**

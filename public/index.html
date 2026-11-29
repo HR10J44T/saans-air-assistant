@@ -27,15 +27,17 @@
       <section class="intro" aria-labelledby="intro-title">
         <h1 id="intro-title">Your household’s clean-air plan for today</h1>
         <p class="lede">
-          Tell us where you are and how you live. Saans reads live pollution and the next 24 hours of forecast, then builds a routine that
-          lowers what your family breathes — and shows the impact of every change.
+          Tell us where you are and how you live. Saans reads live pollution and the next 24 hours
+          of forecast, then builds a routine that lowers what your family breathes — and shows the
+          impact of every change.
         </p>
       </section>
 
       <form id="profile-form" class="card form-card" novalidate aria-describedby="form-help">
         <p id="form-help" class="help">
-          Fields marked <span aria-hidden="true">*</span><span class="visually-hidden">with an asterisk</span> are required. Nothing is
-          stored on our server.
+          Fields marked <span aria-hidden="true">*</span
+          ><span class="visually-hidden">with an asterisk</span> are required. Nothing is stored on
+          our server.
         </p>
 
         <fieldset>
@@ -57,7 +59,13 @@
             <button type="button" id="geo-btn" class="btn ghost">Use my location</button>
           </div>
           <p id="place-status" class="status" role="status" aria-live="polite"></p>
-          <div id="place-results" class="choices" role="radiogroup" aria-label="Matching places" hidden></div>
+          <div
+            id="place-results"
+            class="choices"
+            role="radiogroup"
+            aria-label="Matching places"
+            hidden
+          ></div>
           <div class="field">
             <label for="standard">AQI scale</label>
             <select id="standard" name="standard">
@@ -73,7 +81,9 @@
           <div class="checks" aria-describedby="household-help">
             <label class="check"><input type="checkbox" name="children" /> Children</label>
             <label class="check"><input type="checkbox" name="elderly" /> Older adults (65+)</label>
-            <label class="check"><input type="checkbox" name="respiratory" /> Asthma / lung condition</label>
+            <label class="check"
+              ><input type="checkbox" name="respiratory" /> Asthma / lung condition</label
+            >
             <label class="check"><input type="checkbox" name="heart" /> Heart condition</label>
             <label class="check"><input type="checkbox" name="pregnant" /> Pregnancy</label>
           </div>
@@ -181,20 +191,32 @@
             </div>
           </div>
           <div class="checks">
-            <label class="check"><input type="checkbox" name="hasAirPurifier" /> We have an air purifier</label>
-            <label class="check"><input type="checkbox" name="smokingIndoors" /> Someone smokes indoors</label>
+            <label class="check"
+              ><input type="checkbox" name="hasAirPurifier" /> We have an air purifier</label
+            >
+            <label class="check"
+              ><input type="checkbox" name="smokingIndoors" /> Someone smokes indoors</label
+            >
           </div>
         </fieldset>
 
         <fieldset id="ai-key-fieldset" hidden>
           <legend>5. AI assistant (optional)</legend>
           <p class="help" id="ai-key-help">
-            This static version runs fully in your browser. Add your own Google Gemini API key to get an AI-written plan and chat; without
-            it you get the rule-based plan. The key stays in this browser tab and is sent only to Google.
+            This static version runs fully in your browser. Add your own Google Gemini API key to
+            get an AI-written plan and chat; without it you get the rule-based plan. The key stays
+            in this browser tab and is sent only to Google.
           </p>
           <div class="field">
             <label for="gemini-key">Gemini API key</label>
-            <input id="gemini-key" type="password" autocomplete="off" spellcheck="false" maxlength="100" aria-describedby="ai-key-help" />
+            <input
+              id="gemini-key"
+              type="password"
+              autocomplete="off"
+              spellcheck="false"
+              maxlength="100"
+              aria-describedby="ai-key-help"
+            />
           </div>
         </fieldset>
 
@@ -211,14 +233,17 @@
           <article class="card aqi-card" id="aqi-card" aria-labelledby="aqi-label">
             <p class="eyebrow" id="aqi-label">Air Quality Index</p>
             <p class="aqi-value">
-              <span id="aqi-value"></span> <span class="visually-hidden">—</span> <span id="aqi-category" class="aqi-category"></span>
+              <span id="aqi-value"></span> <span class="visually-hidden">—</span>
+              <span id="aqi-category" class="aqi-category"></span>
             </p>
             <p id="aqi-standard" class="muted"></p>
             <ul class="facts" id="aqi-facts"></ul>
           </article>
 
           <article class="card summary-card" aria-labelledby="summary-title">
-            <p class="eyebrow" id="summary-title">Your summary <span id="plan-source" class="badge"></span></p>
+            <p class="eyebrow" id="summary-title">
+              Your summary <span id="plan-source" class="badge"></span>
+            </p>
             <p id="plan-summary" class="summary"></p>
             <p id="plan-notice" class="notice" hidden></p>
           </article>
@@ -230,7 +255,12 @@
           <div id="forecast-chart" class="chart"></div>
           <details>
             <summary>Show forecast as a table</summary>
-            <div class="table-scroll" tabindex="0" role="region" aria-label="Hourly PM2.5 forecast table">
+            <div
+              class="table-scroll"
+              tabindex="0"
+              role="region"
+              aria-label="Hourly PM2.5 forecast table"
+            >
               <table>
                 <caption class="visually-hidden">
                   Hourly PM2.5 forecast
@@ -254,13 +284,23 @@
 
         <section class="card" aria-labelledby="recs-title">
           <h3 id="recs-title">What to change — and what it achieves</h3>
-          <div class="filters" role="group" aria-label="Filter recommendations by topic" id="rec-filters"></div>
+          <div
+            class="filters"
+            role="group"
+            aria-label="Filter recommendations by topic"
+            id="rec-filters"
+          ></div>
           <ul id="rec-list" class="recs"></ul>
         </section>
 
         <article class="card" aria-labelledby="pollutants-title">
           <h3 id="pollutants-title">Pollutants right now</h3>
-          <div class="table-scroll" tabindex="0" role="region" aria-label="Current pollutant concentrations">
+          <div
+            class="table-scroll"
+            tabindex="0"
+            role="region"
+            aria-label="Current pollutant concentrations"
+          >
             <table>
               <caption class="visually-hidden">
                 Current pollutant concentrations
@@ -279,8 +319,17 @@
 
         <section class="card chat-card" aria-labelledby="chat-title">
           <h3 id="chat-title">Ask Saans</h3>
-          <p class="help">Ask anything about today’s air, your home or your commute. Answers use your plan as context.</p>
-          <div id="chat-log" class="chat-log" role="log" aria-live="polite" aria-relevant="additions"></div>
+          <p class="help">
+            Ask anything about today’s air, your home or your commute. Answers use your plan as
+            context.
+          </p>
+          <div
+            id="chat-log"
+            class="chat-log"
+            role="log"
+            aria-live="polite"
+            aria-relevant="additions"
+          ></div>
           <form id="chat-form" class="row" novalidate>
             <div class="field grow">
               <label for="chat-input" class="visually-hidden">Your question</label>
@@ -295,9 +344,23 @@
             <button type="submit" id="chat-btn" class="btn primary">Ask</button>
           </form>
           <div class="suggestions" id="chat-suggestions">
-            <button type="button" class="chip" data-q="Which mask should we buy and how do we wear it?">Which mask?</button>
-            <button type="button" class="chip" data-q="When should I open the windows today?">When to open windows?</button>
-            <button type="button" class="chip" data-q="How can I cut my commute emissions this week?">Greener commute</button>
+            <button
+              type="button"
+              class="chip"
+              data-q="Which mask should we buy and how do we wear it?"
+            >
+              Which mask?
+            </button>
+            <button type="button" class="chip" data-q="When should I open the windows today?">
+              When to open windows?
+            </button>
+            <button
+              type="button"
+              class="chip"
+              data-q="How can I cut my commute emissions this week?"
+            >
+              Greener commute
+            </button>
           </div>
         </section>
       </section>
@@ -306,11 +369,12 @@
     <footer class="site-footer">
       <div class="wrap">
         <p>
-          Saans gives general guidance, not medical advice. In an emergency or with severe breathing difficulty, contact local emergency
-          services.
+          Saans gives general guidance, not medical advice. In an emergency or with severe breathing
+          difficulty, contact local emergency services.
         </p>
         <p class="small">
-          Air data: Open-Meteo (Copernicus CAMS). Impact figures are modelled estimates — see the project README for assumptions.
+          Air data: Open-Meteo (Copernicus CAMS). Impact figures are modelled estimates — see the
+          project README for assumptions.
         </p>
       </div>
     </footer>

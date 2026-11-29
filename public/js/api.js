@@ -25,7 +25,10 @@ export async function apiRequest(path, { method = 'GET', body, timeoutMs = 45_00
   try {
     response = await fetch(path, {
       method,
-      headers: body === undefined ? { accept: 'application/json' } : { accept: 'application/json', 'content-type': 'application/json' },
+      headers:
+        body === undefined
+          ? { accept: 'application/json' }
+          : { accept: 'application/json', 'content-type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: AbortSignal.timeout(timeoutMs),
     });
@@ -44,7 +47,11 @@ export async function apiRequest(path, { method = 'GET', body, timeoutMs = 45_00
     // Non-JSON body; handled below.
   }
   if (!response.ok) {
-    throw new ApiError(data?.error?.message ?? `Request failed (status ${response.status}).`, response.status, data?.error?.details);
+    throw new ApiError(
+      data?.error?.message ?? `Request failed (status ${response.status}).`,
+      response.status,
+      data?.error?.details,
+    );
   }
   return data;
 }
@@ -52,7 +59,8 @@ export async function apiRequest(path, { method = 'GET', body, timeoutMs = 45_00
 const serverApi = Object.freeze({
   geocode: (query) => apiRequest(`api/geocode?q=${encodeURIComponent(query)}`),
   plan: (profile) => apiRequest('api/plan', { method: 'POST', body: { profile } }),
-  chat: (profile, message) => apiRequest('api/chat', { method: 'POST', body: { profile, message } }),
+  chat: (profile, message) =>
+    apiRequest('api/chat', { method: 'POST', body: { profile, message } }),
 });
 
 let apiKey = '';
@@ -64,7 +72,9 @@ export const setApiKey = (key) => {
 let localApiPromise;
 /** Lazily load the in-browser implementation so server mode never downloads it. */
 async function localApi() {
-  localApiPromise ??= import('./local-api.js').then(({ createLocalApi }) => createLocalApi({ getApiKey: () => apiKey }));
+  localApiPromise ??= import('./local-api.js').then(({ createLocalApi }) =>
+    createLocalApi({ getApiKey: () => apiKey }),
+  );
   return localApiPromise;
 }
 

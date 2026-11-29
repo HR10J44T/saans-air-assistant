@@ -13,7 +13,8 @@ export function openMeteoFixture({ pm25 = 180, startHour = 10, hours = 72, ampli
   for (let i = -2; i < hours; i += 1) {
     const t = new Date(start + i * 3_600_000);
     const hour = t.getUTCHours();
-    const value = Math.round((pm25 - amplitude * Math.sin(((hour - 9) / 24) * 2 * Math.PI)) * 10) / 10;
+    const value =
+      Math.round((pm25 - amplitude * Math.sin(((hour - 9) / 24) * 2 * Math.PI)) * 10) / 10;
     time.push(t.toISOString().slice(0, 16));
     pm2_5.push(Math.max(1, value));
     pm10.push(Math.round(Math.max(1, value) * 1.6));
@@ -35,7 +36,13 @@ export function openMeteoFixture({ pm25 = 180, startHour = 10, hours = 72, ampli
 
 export const geocodeFixture = {
   results: [
-    { name: 'Gurugram', admin1: 'Haryana', country: 'India', latitude: 28.4595, longitude: 77.0266 },
+    {
+      name: 'Gurugram',
+      admin1: 'Haryana',
+      country: 'India',
+      latitude: 28.4595,
+      longitude: 77.0266,
+    },
     { name: 'Gurgaon Rural', country: 'India', latitude: 28.3, longitude: 76.9 },
     { name: 'broken', latitude: 'x', longitude: 1 },
   ],
@@ -46,7 +53,9 @@ export const jsonResponse = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
 /** Gemini generateContent response wrapping `text`. */
-export const geminiResponse = (text) => ({ candidates: [{ content: { parts: [{ text }] }, finishReason: 'STOP' }] });
+export const geminiResponse = (text) => ({
+  candidates: [{ content: { parts: [{ text }] }, finishReason: 'STOP' }],
+});
 
 /**
  * Fetch mock that routes by hostname and records calls.
@@ -71,7 +80,13 @@ export const rawProfile = (overrides = {}) => ({
   standard: 'in',
   household: { children: true, elderly: false, respiratory: true, heart: false, pregnant: false },
   commute: { mode: 'car_diesel', distanceKm: 12, daysPerWeek: 5 },
-  home: { cookingFuel: 'lpg', heating: 'coal', hasAirPurifier: false, smokingIndoors: false, roomAreaM2: 12 },
+  home: {
+    cookingFuel: 'lpg',
+    heating: 'coal',
+    hasAirPurifier: false,
+    smokingIndoors: false,
+    roomAreaM2: 12,
+  },
   exerciseTime: 'morning',
   ...overrides,
 });

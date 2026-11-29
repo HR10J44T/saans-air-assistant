@@ -119,8 +119,11 @@ export function validateStandard(value) {
 export function validatePlaceQuery(value) {
   const r = new Reader();
   const q = r.text(value, 'q', { max: LIMITS.queryMax });
-  if (q !== undefined && q.length < LIMITS.queryMin) r.fail('q', `must be at least ${LIMITS.queryMin} characters`);
-  else if (q !== undefined && !PLACE_QUERY.test(q)) r.fail('q', 'contains unsupported characters');
+  if (q !== undefined && q.length < LIMITS.queryMin) {
+    r.fail('q', `must be at least ${LIMITS.queryMin} characters`);
+  } else if (q !== undefined && !PLACE_QUERY.test(q)) {
+    r.fail('q', 'contains unsupported characters');
+  }
   r.done('Invalid search query');
   return q;
 }
@@ -153,17 +156,31 @@ export function validateProfile(raw) {
   const profile = {
     location: {
       name:
-        r.text(loc.name, 'location.name', { max: LIMITS.locationName, required: false, fallback: 'Selected location' }) ||
-        'Selected location',
+        r.text(loc.name, 'location.name', {
+          max: LIMITS.locationName,
+          required: false,
+          fallback: 'Selected location',
+        }) || 'Selected location',
       lat: r.number(loc.lat, 'location.lat', { min: -90, max: 90 }),
       lon: r.number(loc.lon, 'location.lon', { min: -180, max: 180 }),
     },
     standard: r.oneOf(input.standard, 'standard', ENUMS.standard, 'us'),
-    household: Object.fromEntries(HOUSEHOLD_KEYS.map((k) => [k, r.boolean(household[k], `household.${k}`)])),
+    household: Object.fromEntries(
+      HOUSEHOLD_KEYS.map((k) => [k, r.boolean(household[k], `household.${k}`)]),
+    ),
     commute: {
       mode: r.oneOf(commute.mode, 'commute.mode', ENUMS.commuteMode, 'work_from_home'),
-      distanceKm: r.number(commute.distanceKm, 'commute.distanceKm', { min: 0, max: 200, fallback: 0 }),
-      daysPerWeek: r.number(commute.daysPerWeek, 'commute.daysPerWeek', { min: 0, max: 7, fallback: 5, integer: true }),
+      distanceKm: r.number(commute.distanceKm, 'commute.distanceKm', {
+        min: 0,
+        max: 200,
+        fallback: 0,
+      }),
+      daysPerWeek: r.number(commute.daysPerWeek, 'commute.daysPerWeek', {
+        min: 0,
+        max: 7,
+        fallback: 5,
+        integer: true,
+      }),
     },
     home: {
       cookingFuel: r.oneOf(home.cookingFuel, 'home.cookingFuel', ENUMS.cookingFuel, 'lpg'),

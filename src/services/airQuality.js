@@ -31,7 +31,11 @@ const numOrNull = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null
 export function normalizeAirQuality(data) {
   const current = data?.current;
   if (!current || typeof current.time !== 'string' || numOrNull(current.pm2_5) === null) {
-    throw new AppError(502, 'UPSTREAM_INVALID', 'Air quality data is not available for this location.');
+    throw new AppError(
+      502,
+      'UPSTREAM_INVALID',
+      'Air quality data is not available for this location.',
+    );
   }
 
   const times = Array.isArray(data.hourly?.time) ? data.hourly.time : [];
@@ -52,7 +56,9 @@ export function normalizeAirQuality(data) {
     timezone: typeof data.timezone === 'string' ? data.timezone : 'UTC',
     current: /** @type {CurrentAir} */ ({
       time: current.time,
-      ...Object.fromEntries(Object.entries(CURRENT_VARS).map(([key, upstream]) => [key, numOrNull(current[upstream])])),
+      ...Object.fromEntries(
+        Object.entries(CURRENT_VARS).map(([key, upstream]) => [key, numOrNull(current[upstream])]),
+      ),
     }),
     hourly,
     source: 'Open-Meteo Air Quality API (CAMS)',

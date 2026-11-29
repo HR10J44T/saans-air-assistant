@@ -15,11 +15,21 @@ export function createGeocodingService({
 } = {}) {
   async function load(query) {
     const url = new URL(baseUrl);
-    url.search = new URLSearchParams({ name: query, count: '5', language: 'en', format: 'json' }).toString();
+    url.search = new URLSearchParams({
+      name: query,
+      count: '5',
+      language: 'en',
+      format: 'json',
+    }).toString();
     const data = await fetchJson(fetchImpl, url, { timeoutMs, label: 'Location search' });
     const results = Array.isArray(data?.results) ? data.results : [];
     return results
-      .filter((r) => Number.isFinite(r?.latitude) && Number.isFinite(r?.longitude) && typeof r?.name === 'string')
+      .filter(
+        (r) =>
+          Number.isFinite(r?.latitude) &&
+          Number.isFinite(r?.longitude) &&
+          typeof r?.name === 'string',
+      )
       .map((r) => ({
         name: r.name,
         region: typeof r.admin1 === 'string' ? r.admin1 : '',

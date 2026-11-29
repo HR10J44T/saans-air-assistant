@@ -13,7 +13,18 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const IGNORED_DIRS = new Set(['node_modules', '.git', 'coverage', 'dist']);
-const TEXT_EXTENSIONS = new Set(['.js', '.mjs', '.json', '.css', '.html', '.md', '.yml', '.yaml', '.svg', '.example']);
+const TEXT_EXTENSIONS = new Set([
+  '.js',
+  '.mjs',
+  '.json',
+  '.css',
+  '.html',
+  '.md',
+  '.yml',
+  '.yaml',
+  '.svg',
+  '.example',
+]);
 
 function walk(dir) {
   return readdirSync(dir).flatMap((name) => {
@@ -25,7 +36,8 @@ function walk(dir) {
 
 const files = walk(root);
 const problems = [];
-const report = (file, line, message) => problems.push(`${relative(root, file)}:${line}  ${message}`);
+const report = (file, line, message) =>
+  problems.push(`${relative(root, file)}:${line}  ${message}`);
 
 const RULES = [
   {
@@ -38,20 +50,36 @@ const RULES = [
     applies: (f) => f.includes(join('public', '')),
     message: 'unsafe DOM/eval API (XSS risk)',
   },
-  { test: /\b(TODO|FIXME|XXX)\b/, applies: (f) => !f.endsWith('check.mjs'), message: 'unresolved TODO/FIXME marker' },
-  { test: /AIza[0-9A-Za-z_-]{35}/, applies: () => true, message: 'possible Google API key committed' },
-  { test: /-----BEGIN [A-Z ]*PRIVATE KEY-----/, applies: (f) => !f.endsWith('check.mjs'), message: 'private key committed' },
+  {
+    test: /\b(TODO|FIXME|XXX)\b/,
+    applies: (f) => !f.endsWith('check.mjs'),
+    message: 'unresolved TODO/FIXME marker',
+  },
+  {
+    test: /AIza[0-9A-Za-z_-]{35}/,
+    applies: () => true,
+    message: 'possible Google API key committed',
+  },
+  {
+    test: /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
+    applies: (f) => !f.endsWith('check.mjs'),
+    message: 'private key committed',
+  },
 ];
 
 for (const file of files) {
   const ext = extname(file) || (file.endsWith('.env.example') ? '.example' : '');
   if (!TEXT_EXTENSIONS.has(ext)) continue;
   const text = readFileSync(file, 'utf8');
-  if (text.length > 0 && !text.endsWith('\n')) report(file, text.split('\n').length, 'missing final newline');
+  if (text.length > 0 && !text.endsWith('\n')) {
+    report(file, text.split('\n').length, 'missing final newline');
+  }
 
   text.split('\n').forEach((line, i) => {
     if (/[ \t]+$/.test(line)) report(file, i + 1, 'trailing whitespace');
-    for (const rule of RULES) if (rule.applies(file) && rule.test.test(line)) report(file, i + 1, rule.message);
+    for (const rule of RULES) {
+      if (rule.applies(file) && rule.test.test(line)) report(file, i + 1, rule.message);
+    }
   });
 
   if (ext === '.js' || ext === '.mjs') {

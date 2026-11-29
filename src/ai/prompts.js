@@ -73,7 +73,12 @@ export function buildContext({ profile, air, assessment, recommendations, routin
       home: profile.home,
       exerciseTime: profile.exerciseTime,
     },
-    recommendations: recommendations.map((r) => ({ priority: r.priority, title: r.title, action: r.action, impact: r.impact?.summary })),
+    recommendations: recommendations.map((r) => ({
+      priority: r.priority,
+      title: r.title,
+      action: r.action,
+      impact: r.impact?.summary,
+    })),
     baselineRoutine: routine,
   };
 }

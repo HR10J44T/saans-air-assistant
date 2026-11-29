@@ -14,7 +14,10 @@ const label = (hour) => `${String(hour % 24).padStart(2, '0')}:00`;
  * @param {{ mode?: 'cleanest'|'worst', fromHour?: number, toHour?: number, durationHours?: number, horizonHours?: number }} [options]
  * @returns {{ start: string, end: string, startTime: string, avgPm25: number } | null}
  */
-export function findWindow(hourly, { mode = 'cleanest', fromHour = 6, toHour = 22, durationHours = 2, horizonHours = 24 } = {}) {
+export function findWindow(
+  hourly,
+  { mode = 'cleanest', fromHour = 6, toHour = 22, durationHours = 2, horizonHours = 24 } = {},
+) {
   if (!Array.isArray(hourly) || hourly.length < durationHours) return null;
   const horizon = hourly.slice(0, horizonHours);
   let best = null;

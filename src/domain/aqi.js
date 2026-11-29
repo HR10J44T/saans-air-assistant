@@ -7,6 +7,19 @@
  * using the standard piecewise-linear formula.
  */
 
+/**
+ * AQI severity levels (0–5). The US EPA and India NAQI scales both have six
+ * categories, so rules can be written once against these levels.
+ */
+export const LEVEL = Object.freeze({
+  GOOD: 0,
+  MODERATE: 1,
+  SENSITIVE: 2,
+  UNHEALTHY: 3,
+  VERY_UNHEALTHY: 4,
+  HAZARDOUS: 5,
+});
+
 /** @typedef {{ cLow: number, cHigh: number, iLow: number, iHigh: number }} Band */
 
 const band = (cLow, cHigh, iLow, iHigh) => Object.freeze({ cLow, cHigh, iLow, iHigh });
@@ -15,7 +28,14 @@ export const STANDARDS = Object.freeze({
   us: Object.freeze({
     id: 'us',
     name: 'US EPA AQI',
-    categories: Object.freeze(['Good', 'Moderate', 'Unhealthy for Sensitive Groups', 'Unhealthy', 'Very Unhealthy', 'Hazardous']),
+    categories: Object.freeze([
+      'Good',
+      'Moderate',
+      'Unhealthy for Sensitive Groups',
+      'Unhealthy',
+      'Very Unhealthy',
+      'Hazardous',
+    ]),
     categoryFloors: Object.freeze([0, 51, 101, 151, 201, 301]),
     pollutants: Object.freeze({
       pm2_5: {
@@ -130,7 +150,9 @@ export function computeAqi(concentrations, standardId = 'us') {
   const subIndices = {};
   for (const pollutant of /** @type {const} */ (['pm2_5', 'pm10'])) {
     const value = concentrations[pollutant];
-    if (Number.isFinite(value) && value >= 0) subIndices[pollutant] = subIndex(value, pollutant, standardId);
+    if (Number.isFinite(value) && value >= 0) {
+      subIndices[pollutant] = subIndex(value, pollutant, standardId);
+    }
   }
   const entries = Object.entries(subIndices);
   if (entries.length === 0) throw new RangeError('At least one of PM2.5 or PM10 is required');

@@ -29,7 +29,9 @@ describe('app shell accessibility', () => {
 
   it('has exactly one h1 and landmark regions', () => {
     assert.equal(tags('h1').length, 1);
-    for (const landmark of ['header', 'main', 'footer']) assert.equal(tags(landmark).length, 1, landmark);
+    for (const landmark of ['header', 'main', 'footer']) {
+      assert.equal(tags(landmark).length, 1, landmark);
+    }
   });
 
   it('provides a working skip link to the main content', () => {
@@ -39,7 +41,9 @@ describe('app shell accessibility', () => {
   });
 
   it('labels every form control', () => {
-    const wrappedLabels = [...html.matchAll(/<label\b[^>]*>([\s\S]*?)<\/label>/gi)].map((m) => m[1]);
+    const wrappedLabels = [...html.matchAll(/<label\b[^>]*>([\s\S]*?)<\/label>/gi)].map(
+      (m) => m[1],
+    );
     for (const control of [...tags('input'), ...tags('select'), ...tags('textarea')]) {
       const id = attr(control, 'id');
       const labelled =
@@ -54,7 +58,10 @@ describe('app shell accessibility', () => {
   it('gives every button an accessible name and explicit type', () => {
     for (const match of html.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/gi)) {
       const [, attrs, inner] = match;
-      assert.ok(inner.replace(/<[^>]+>/g, '').trim() || /aria-label=/.test(attrs), `button without a name: ${match[0]}`);
+      assert.ok(
+        inner.replace(/<[^>]+>/g, '').trim() || /aria-label=/.test(attrs),
+        `button without a name: ${match[0]}`,
+      );
       assert.match(attrs, /\stype="(button|submit)"/, `button without type: ${match[0]}`);
     }
   });
@@ -64,7 +71,9 @@ describe('app shell accessibility', () => {
       for (const name of ['aria-describedby', 'aria-labelledby', 'for']) {
         const value = attr(tag, name);
         if (!value) continue;
-        for (const ref of value.split(/\s+/)) assert.ok(ids.has(ref), `${name}="${ref}" points nowhere`);
+        for (const ref of value.split(/\s+/)) {
+          assert.ok(ids.has(ref), `${name}="${ref}" points nowhere`);
+        }
       }
     }
   });

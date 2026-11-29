@@ -25,7 +25,10 @@ describe('US EPA AQI', () => {
 
   it('categorises index values', () => {
     assert.deepEqual(categorize(50, 'us'), { level: 0, category: 'Good' });
-    assert.deepEqual(categorize(101, 'us'), { level: 2, category: 'Unhealthy for Sensitive Groups' });
+    assert.deepEqual(categorize(101, 'us'), {
+      level: 2,
+      category: 'Unhealthy for Sensitive Groups',
+    });
     assert.deepEqual(categorize(400, 'us'), { level: 5, category: 'Hazardous' });
   });
 });

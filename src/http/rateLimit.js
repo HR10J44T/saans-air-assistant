@@ -1,3 +1,5 @@
+import { AppError } from '../utils/errors.js';
+
 /**
  * Fixed-window, per-key rate limiter kept in memory. Adequate for a single Cloud Run
  * instance; for multi-instance deployments a shared store (e.g. Redis) would be needed.
@@ -37,4 +39,24 @@ export function createRateLimiter({ windowMs, max, now = Date.now, maxKeys = 10_
       return hits.size;
     },
   };
+}
+
+/**
+ * Check a limiter for `key`, set standard RateLimit headers, and throw 429 when exceeded.
+ * @param {ReturnType<typeof createRateLimiter>} limiter
+ * @param {string} key
+ * @param {import('node:http').ServerResponse} res
+ */
+export function enforceRateLimit(limiter, key, res) {
+  const result = limiter.check(key);
+  res.setHeader('ratelimit-limit', result.limit);
+  res.setHeader('ratelimit-remaining', result.remaining);
+  if (!result.allowed) {
+    res.setHeader('retry-after', result.retryAfterSeconds);
+    throw new AppError(
+      429,
+      'RATE_LIMITED',
+      'Too many requests. Please wait a moment and try again.',
+    );
+  }
 }

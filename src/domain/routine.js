@@ -1,3 +1,4 @@
+import { LEVEL } from './aqi.js';
 import { COMMUTE_MODES, suggestAlternative } from './emissions.js';
 
 /**
@@ -15,7 +16,7 @@ export function buildDailyRoutine(profile, assessment) {
   const items = [];
 
   items.push(
-    level >= 2
+    level >= LEVEL.SENSITIVE
       ? {
           time: '06:30',
           activity: home.hasAirPurifier
@@ -37,7 +38,7 @@ export function buildDailyRoutine(profile, assessment) {
       : `Commute by ${COMMUTE_MODES[commute.mode].label.toLowerCase()}`;
     items.push({
       time: '08:30',
-      activity: `${how}${level >= 2 ? ', wearing an N95' : ''}.`,
+      activity: `${how}${level >= LEVEL.SENSITIVE ? ', wearing an N95' : ''}.`,
       reason: alt
         ? 'Lower-emission travel cuts the smog you add and, often, the smog you breathe.'
         : 'Your current mode is already low-emission.',
@@ -48,14 +49,14 @@ export function buildDailyRoutine(profile, assessment) {
     items.push({
       time: best.start,
       activity:
-        level >= 4
+        level >= LEVEL.VERY_UNHEALTHY
           ? 'Air the home for 10 minutes; keep exercise indoors today.'
           : `Best time for outdoor exercise, errands or children’s play (until ${best.end}); air the home briefly.`,
       reason: `Cleanest forecast window today (≈${best.avgPm25} µg/m³ PM2.5).`,
     });
   }
 
-  if (worst && level >= 2 && worst.start !== best?.start) {
+  if (worst && level >= LEVEL.SENSITIVE && worst.start !== best?.start) {
     items.push({
       time: worst.start,
       activity: `Stay indoors with windows closed until ${worst.end}.`,

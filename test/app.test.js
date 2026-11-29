@@ -7,7 +7,14 @@ import { request } from 'node:http';
 import { createApp } from '../src/app.js';
 import { loadConfig } from '../src/config.js';
 import { silentLogger } from '../src/utils/logger.js';
-import { geminiResponse, geocodeFixture, jsonResponse, mockFetch, openMeteoFixture, rawProfile } from './helpers.js';
+import {
+  geminiResponse,
+  geocodeFixture,
+  jsonResponse,
+  mockFetch,
+  openMeteoFixture,
+  rawProfile,
+} from './helpers.js';
 
 /**
  * Start an app on an ephemeral port with mocked upstreams.
@@ -15,7 +22,11 @@ import { geminiResponse, geocodeFixture, jsonResponse, mockFetch, openMeteoFixtu
  * @param {ReturnType<typeof mockFetch>} [fetchImpl]
  */
 async function start(env = {}, fetchImpl = defaultFetch()) {
-  const { server } = createApp({ config: loadConfig({ LOG_LEVEL: 'silent', ...env }), logger: silentLogger, fetchImpl });
+  const { server } = createApp({
+    config: loadConfig({ LOG_LEVEL: 'silent', ...env }),
+    logger: silentLogger,
+    fetchImpl,
+  });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   const base = `http://127.0.0.1:${server.address().port}`;
@@ -30,7 +41,10 @@ function defaultFetch(geminiText) {
       jsonResponse(
         geminiResponse(
           geminiText ??
-            JSON.stringify({ summary: 'Gemini summary', routine: [{ time: '13:00', activity: 'Walk', reason: 'Clean window' }] }),
+            JSON.stringify({
+              summary: 'Gemini summary',
+              routine: [{ time: '13:00', activity: 'Walk', reason: 'Clean window' }],
+            }),
         ),
       ),
   });
@@ -66,7 +80,11 @@ describe('HTTP API (AI disabled)', () => {
   it('GET /api/health reports status and AI availability', async () => {
     const res = await fetch(`${ctx.base}/api/health`);
     assert.equal(res.status, 200);
-    assert.deepEqual(Object.keys(await res.json()).sort(), ['aiEnabled', 'status', 'uptimeSeconds']);
+    assert.deepEqual(Object.keys(await res.json()).sort(), [
+      'aiEnabled',
+      'status',
+      'uptimeSeconds',
+    ]);
   });
 
   it('sets security headers on every response', async () => {
@@ -91,10 +109,13 @@ describe('HTTP API (AI disabled)', () => {
 
     const { hostname, port } = new URL(ctx.base);
     const encoding = await new Promise((resolve) => {
-      request({ hostname, port, path: '/styles.css', headers: { 'accept-encoding': 'gzip' } }, (r) => {
-        r.resume();
-        resolve(r.headers['content-encoding']);
-      }).end();
+      request(
+        { hostname, port, path: '/styles.css', headers: { 'accept-encoding': 'gzip' } },
+        (r) => {
+          r.resume();
+          resolve(r.headers['content-encoding']);
+        },
+      ).end();
     });
     assert.equal(encoding, 'gzip');
   });
@@ -143,7 +164,9 @@ describe('HTTP API (AI disabled)', () => {
   });
 
   it('POST /api/plan rejects bad input with field-level details', async () => {
-    const res = await post(ctx.base, '/api/plan', { profile: rawProfile({ commute: { mode: 'rocket' } }) });
+    const res = await post(ctx.base, '/api/plan', {
+      profile: rawProfile({ commute: { mode: 'rocket' } }),
+    });
     assert.equal(res.status, 400);
     const body = await res.json();
     assert.equal(body.error.code, 'BAD_REQUEST');
@@ -151,17 +174,30 @@ describe('HTTP API (AI disabled)', () => {
 
     assert.equal((await post(ctx.base, '/api/plan', '{oops')).status, 400);
     assert.equal((await post(ctx.base, '/api/plan', '')).status, 400);
-    assert.equal((await post(ctx.base, '/api/plan', {}, { 'content-type': 'text/plain' })).status, 415);
-    assert.equal((await post(ctx.base, '/api/plan', { profile: rawProfile(), pad: 'x'.repeat(20_000) })).status, 413);
+    assert.equal(
+      (await post(ctx.base, '/api/plan', {}, { 'content-type': 'text/plain' })).status,
+      415,
+    );
+    assert.equal(
+      (await post(ctx.base, '/api/plan', { profile: rawProfile(), pad: 'x'.repeat(20_000) }))
+        .status,
+      413,
+    );
   });
 
   it('POST /api/chat answers with the rule engine', async () => {
-    const res = await post(ctx.base, '/api/chat', { profile: rawProfile(), message: 'What mask should my kids wear?' });
+    const res = await post(ctx.base, '/api/chat', {
+      profile: rawProfile(),
+      message: 'What mask should my kids wear?',
+    });
     assert.equal(res.status, 200);
     const body = await res.json();
     assert.equal(body.source, 'rules');
     assert.match(body.answer, /AQI/);
-    assert.equal((await post(ctx.base, '/api/chat', { profile: rawProfile(), message: '' })).status, 400);
+    assert.equal(
+      (await post(ctx.base, '/api/chat', { profile: rawProfile(), message: '' })).status,
+      400,
+    );
     assert.equal((await post(ctx.base, '/api/chat', [1])).status, 400);
   });
 
@@ -175,12 +211,18 @@ describe('HTTP API (AI disabled)', () => {
           port,
           path: '/api/plan',
           method: 'POST',
-          headers: { 'content-type': 'application/json', 'accept-encoding': 'gzip', 'content-length': Buffer.byteLength(payload) },
+          headers: {
+            'content-type': 'application/json',
+            'accept-encoding': 'gzip',
+            'content-length': Buffer.byteLength(payload),
+          },
         },
         (r) => {
           const chunks = [];
           r.on('data', (c) => chunks.push(c));
-          r.on('end', () => resolve({ encoding: r.headers['content-encoding'], body: Buffer.concat(chunks) }));
+          r.on('end', () =>
+            resolve({ encoding: r.headers['content-encoding'], body: Buffer.concat(chunks) }),
+          );
         },
       );
       req.on('error', reject);
@@ -222,7 +264,10 @@ describe('HTTP API (AI enabled)', () => {
 
 describe('HTTP API resilience', () => {
   it('returns 502 with a friendly message when air data is unavailable', async () => {
-    const ctx = await start({}, mockFetch({ 'air-quality-api.open-meteo.com': () => jsonResponse({}, 503) }));
+    const ctx = await start(
+      {},
+      mockFetch({ 'air-quality-api.open-meteo.com': () => jsonResponse({}, 503) }),
+    );
     try {
       const res = await post(ctx.base, '/api/plan', { profile: rawProfile() });
       assert.equal(res.status, 502);
@@ -238,7 +283,9 @@ describe('HTTP API resilience', () => {
     const ctx = await start({ AI_RATE_LIMIT_PER_MINUTE: '2' });
     try {
       const statuses = [];
-      for (let i = 0; i < 3; i += 1) statuses.push((await post(ctx.base, '/api/plan', { profile: rawProfile() })).status);
+      for (let i = 0; i < 3; i += 1) {
+        statuses.push((await post(ctx.base, '/api/plan', { profile: rawProfile() })).status);
+      }
       assert.deepEqual(statuses, [200, 200, 429]);
       const limited = await post(ctx.base, '/api/plan', { profile: rawProfile() });
       assert.ok(Number(limited.headers.get('retry-after')) >= 1);
@@ -250,17 +297,33 @@ describe('HTTP API resilience', () => {
   it('only trusts X-Forwarded-For when configured', async () => {
     const ctx = await start({ RATE_LIMIT_PER_MINUTE: '1' });
     try {
-      assert.equal((await fetch(`${ctx.base}/api/health`, { headers: { 'x-forwarded-for': '1.1.1.1' } })).status, 200);
+      assert.equal(
+        (await fetch(`${ctx.base}/api/health`, { headers: { 'x-forwarded-for': '1.1.1.1' } }))
+          .status,
+        200,
+      );
       // Spoofing a different XFF must not bypass the limit when the proxy is not trusted.
-      assert.equal((await fetch(`${ctx.base}/api/health`, { headers: { 'x-forwarded-for': '2.2.2.2' } })).status, 429);
+      assert.equal(
+        (await fetch(`${ctx.base}/api/health`, { headers: { 'x-forwarded-for': '2.2.2.2' } }))
+          .status,
+        429,
+      );
     } finally {
       ctx.server.close();
     }
 
     const trusted = await start({ RATE_LIMIT_PER_MINUTE: '1', TRUST_PROXY: 'true' });
     try {
-      assert.equal((await fetch(`${trusted.base}/api/health`, { headers: { 'x-forwarded-for': '1.1.1.1' } })).status, 200);
-      assert.equal((await fetch(`${trusted.base}/api/health`, { headers: { 'x-forwarded-for': '2.2.2.2' } })).status, 200);
+      assert.equal(
+        (await fetch(`${trusted.base}/api/health`, { headers: { 'x-forwarded-for': '1.1.1.1' } }))
+          .status,
+        200,
+      );
+      assert.equal(
+        (await fetch(`${trusted.base}/api/health`, { headers: { 'x-forwarded-for': '2.2.2.2' } }))
+          .status,
+        200,
+      );
     } finally {
       trusted.server.close();
     }

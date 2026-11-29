@@ -38,7 +38,10 @@ const browserGlobals = {
 const rules = {
   // Possible problems
   'no-undef': 'error',
-  'no-unused-vars': ['error', { args: 'after-used', argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrors: 'none' }],
+  'no-unused-vars': [
+    'error',
+    { args: 'after-used', argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrors: 'none' },
+  ],
   'no-unreachable': 'error',
   'no-dupe-keys': 'error',
   'no-duplicate-imports': 'error',

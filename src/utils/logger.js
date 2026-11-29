@@ -14,7 +14,14 @@ export function createLogger({ level = 'info', sink = (line) => console.info(lin
   /** @param {keyof typeof LEVELS} lvl @param {string} message @param {Record<string, unknown>} [fields] */
   const log = (lvl, message, fields = {}) => {
     if (LEVELS[lvl] < threshold) return;
-    sink(JSON.stringify({ severity: lvl.toUpperCase(), time: new Date().toISOString(), message, ...fields }));
+    sink(
+      JSON.stringify({
+        severity: lvl.toUpperCase(),
+        time: new Date().toISOString(),
+        message,
+        ...fields,
+      }),
+    );
   };
 
   return {

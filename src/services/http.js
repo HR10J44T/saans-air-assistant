@@ -22,9 +22,14 @@ export async function fetchJson(fetchImpl, url, { timeoutMs, label, init = {} })
   }
 
   if (!response.ok) {
-    throw new AppError(502, 'UPSTREAM_ERROR', `${label} service responded with an error (status ${response.status}).`, {
-      upstreamStatus: response.status,
-    });
+    throw new AppError(
+      502,
+      'UPSTREAM_ERROR',
+      `${label} service responded with an error (status ${response.status}).`,
+      {
+        upstreamStatus: response.status,
+      },
+    );
   }
 
   try {

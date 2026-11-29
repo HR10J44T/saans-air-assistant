@@ -54,5 +54,7 @@ writeFileSync(indexPath, staticHtml);
 // Serve files as-is (no Jekyll processing).
 writeFileSync(join(dist, '.nojekyll'), '');
 
-if (!existsSync(join(dist, 'lib', 'services', 'advisor.js'))) throw new Error('shared modules missing from build');
+if (!existsSync(join(dist, 'lib', 'services', 'advisor.js'))) {
+  throw new Error('shared modules missing from build');
+}
 process.stdout.write(`Static site built in ${dist}\n`);
