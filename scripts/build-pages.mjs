@@ -34,6 +34,8 @@ cpSync(join(root, 'public'), dist, { recursive: true });
 for (const dir of SHARED_MODULE_DIRS) {
   cpSync(join(root, 'src', dir), join(dist, 'lib', dir), { recursive: true });
 }
+// Type-only module referenced by JSDoc in the shared code (no runtime effect).
+cpSync(join(root, 'src', 'types.js'), join(dist, 'lib', 'types.js'));
 
 const indexPath = join(dist, 'index.html');
 const html = readFileSync(indexPath, 'utf8');

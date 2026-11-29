@@ -1,5 +1,21 @@
+/**
+ * The operations the UI needs. Implemented by the Node server (server mode) or entirely in
+ * the browser (static mode, see local-api.js).
+ * @typedef {{ name: string, region: string, country: string, lat: number, lon: number }} Place
+ * @typedef {import('./render.js').PlanResult} PlanResult
+ * @typedef {{ answer: string, source: string }} ChatAnswer
+ * @typedef {{ geocode: (query: string) => Promise<{ results: Place[] }>,
+ *   plan: (profile: unknown) => Promise<PlanResult>,
+ *   chat: (profile: unknown, message: string) => Promise<ChatAnswer> }} Api
+ */
+
 /** Error raised for any failed API call, with a user-friendly message. */
 export class ApiError extends Error {
+  /**
+   * @param {string} message
+   * @param {number} [status]
+   * @param {unknown} [details] field-level validation errors, when provided
+   */
   constructor(message, status = 0, details = undefined) {
     super(message);
     this.name = 'ApiError';
@@ -12,6 +28,7 @@ export class ApiError extends Error {
  * "server" (default): the Node backend serves /api/*.
  * "static": no backend (GitHub Pages) — the build sets <html data-mode="static"> and all
  * logic runs in the browser via local-api.js.
+ * @type {'static' | 'server'}
  */
 export const MODE = document.documentElement.dataset.mode === 'static' ? 'static' : 'server';
 
@@ -19,6 +36,7 @@ export const MODE = document.documentElement.dataset.mode === 'static' ? 'static
  * JSON fetch wrapper with timeout and consistent error messages.
  * @param {string} path
  * @param {{ method?: string, body?: unknown, timeoutMs?: number }} [options]
+ * @returns {Promise<any>} parsed JSON response body
  */
 export async function apiRequest(path, { method = 'GET', body, timeoutMs = 45_000 } = {}) {
   let response;
@@ -34,7 +52,7 @@ export async function apiRequest(path, { method = 'GET', body, timeoutMs = 45_00
     });
   } catch (err) {
     throw new ApiError(
-      err?.name === 'TimeoutError'
+      err instanceof Error && err.name === 'TimeoutError'
         ? 'The request took too long. Please try again.'
         : 'Network error — please check your connection and try again.',
     );
@@ -56,6 +74,7 @@ export async function apiRequest(path, { method = 'GET', body, timeoutMs = 45_00
   return data;
 }
 
+/** @type {Api} */
 const serverApi = Object.freeze({
   geocode: (query) => apiRequest(`api/geocode?q=${encodeURIComponent(query)}`),
   plan: (profile) => apiRequest('api/plan', { method: 'POST', body: { profile } }),
@@ -64,35 +83,47 @@ const serverApi = Object.freeze({
 });
 
 let apiKey = '';
-/** Set the user's own Gemini key (static mode only; kept in memory for this tab). */
+/**
+ * Set the user's own Gemini key (static mode only; kept in memory for this tab).
+ * @param {string} key
+ */
 export const setApiKey = (key) => {
-  apiKey = typeof key === 'string' ? key.trim() : '';
+  apiKey = key.trim();
 };
 
+/** @type {Promise<Api> | undefined} */
 let localApiPromise;
 /** Lazily load the in-browser implementation so server mode never downloads it. */
-async function localApi() {
+function localApi() {
   localApiPromise ??= import('./local-api.js').then(({ createLocalApi }) =>
     createLocalApi({ getApiKey: () => apiKey }),
   );
   return localApiPromise;
 }
 
-/** Normalise in-browser errors (AppError) to ApiError so the UI handles both modes alike. */
-async function callLocal(method, ...args) {
+/**
+ * Run an in-browser operation, normalising its errors (AppError) to ApiError so the UI
+ * handles both modes alike.
+ * @template T
+ * @param {(local: Api) => Promise<T>} operation
+ * @returns {Promise<T>}
+ */
+async function callLocal(operation) {
   try {
-    return await (await localApi())[method](...args);
+    return await operation(await localApi());
   } catch (err) {
-    throw new ApiError(err?.message ?? 'Something went wrong.', err?.status ?? 0, err?.details);
+    const { message, status, details } =
+      /** @type {{ message?: string, status?: number, details?: unknown }} */ (err ?? {});
+    throw new ApiError(message ?? 'Something went wrong.', status ?? 0, details);
   }
 }
 
-export const api = Object.freeze(
-  MODE === 'static'
-    ? {
-        geocode: (query) => callLocal('geocode', query),
-        plan: (profile) => callLocal('plan', profile),
-        chat: (profile, message) => callLocal('chat', profile, message),
-      }
-    : serverApi,
-);
+/** @type {Api} */
+const staticApi = Object.freeze({
+  geocode: (query) => callLocal((local) => local.geocode(query)),
+  plan: (profile) => callLocal((local) => local.plan(profile)),
+  chat: (profile, message) => callLocal((local) => local.chat(profile, message)),
+});
+
+/** The API implementation for the current deployment mode. */
+export const api = MODE === 'static' ? staticApi : serverApi;

@@ -20,6 +20,10 @@ const CURRENT_VARS = Object.freeze({
  * @typedef {{ timezone: string, current: CurrentAir, hourly: HourlyAir[], source: string }} AirData
  */
 
+/**
+ * @param {unknown} v
+ * @returns {number | null}
+ */
 const numOrNull = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 
 /**
@@ -75,6 +79,11 @@ export function createAirQualityService({
   timeoutMs = 8000,
   cache = new TtlCache({ ttlMs: 10 * 60_000, maxEntries: 1000 }),
 } = {}) {
+  /**
+   * @param {number} lat
+   * @param {number} lon
+   * @returns {Promise<AirData>}
+   */
   async function load(lat, lon) {
     const url = new URL(baseUrl);
     url.search = new URLSearchParams({
@@ -90,7 +99,11 @@ export function createAirQualityService({
   }
 
   return {
-    /** @param {number} lat @param {number} lon */
+    /**
+     * @param {number} lat
+     * @param {number} lon
+     * @returns {Promise<AirData>}
+     */
     get(lat, lon) {
       // Rounding to 2 decimals (~1 km) improves cache hits without losing model resolution (~11 km).
       return cache.getOrLoad(`${lat.toFixed(2)},${lon.toFixed(2)}`, () => load(lat, lon));

@@ -99,6 +99,7 @@ export const COMMUTE_MODES = Object.freeze({
   },
 });
 
+/** @type {readonly import('../types.js').CommuteModeId[]} */
 export const HIGH_EMISSION_MODES = Object.freeze([
   'car_petrol',
   'car_diesel',
@@ -106,9 +107,12 @@ export const HIGH_EMISSION_MODES = Object.freeze([
   'two_wheeler',
   'auto_cng',
 ]);
+/** @type {readonly import('../types.js').CommuteModeId[]} */
 export const OPEN_AIR_MODES = Object.freeze(['two_wheeler', 'auto_cng', 'bicycle', 'walk']);
+/** @type {readonly import('../types.js').CommuteModeId[]} */
 export const CAR_MODES = Object.freeze(['car_petrol', 'car_diesel', 'car_ev']);
 
+/** @param {number} n */
 const round1 = (n) => Math.round(n * 10) / 10;
 
 /**

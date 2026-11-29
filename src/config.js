@@ -3,11 +3,19 @@
  * Secrets (GEMINI_API_KEY) are only ever read here and never logged.
  */
 
+/**
+ * Parse an integer environment variable, falling back when missing or out of range.
+ * @param {string | undefined} raw
+ * @param {number} fallback
+ * @param {number} min
+ * @param {number} max
+ */
 const intInRange = (raw, fallback, min, max) => {
   const n = Number.parseInt(raw ?? '', 10);
   return Number.isInteger(n) && n >= min && n <= max ? n : fallback;
 };
 
+const LOG_LEVELS = Object.freeze(['debug', 'info', 'warn', 'error', 'silent']);
 const MODEL_NAME = /^[a-z0-9][a-z0-9.\-]{1,63}$/;
 
 /** @param {NodeJS.ProcessEnv} [env] */
@@ -16,9 +24,7 @@ export function loadConfig(env = process.env) {
   return Object.freeze({
     port: intInRange(env.PORT, 8080, 1, 65535),
     host: (env.HOST ?? '').trim() || '0.0.0.0',
-    logLevel: ['debug', 'info', 'warn', 'error', 'silent'].includes(env.LOG_LEVEL)
-      ? env.LOG_LEVEL
-      : 'info',
+    logLevel: LOG_LEVELS.find((level) => level === env.LOG_LEVEL) ?? 'info',
     geminiApiKey: (env.GEMINI_API_KEY ?? '').trim(),
     geminiModel: MODEL_NAME.test(model) ? model : 'gemini-2.5-flash',
     trustProxy: env.TRUST_PROXY === 'true',

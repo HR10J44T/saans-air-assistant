@@ -17,7 +17,10 @@ server.listen(config.port, config.host, () => {
   }
 });
 
-/** Graceful shutdown: stop accepting connections, let in-flight requests finish. */
+/**
+ * Graceful shutdown: stop accepting connections, let in-flight requests finish.
+ * @param {NodeJS.Signals} signal
+ */
 function shutdown(signal) {
   logger.info('Shutting down', { signal });
   server.close(() => process.exit(0));

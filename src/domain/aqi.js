@@ -22,8 +22,18 @@ export const LEVEL = Object.freeze({
 
 /** @typedef {{ cLow: number, cHigh: number, iLow: number, iHigh: number }} Band */
 
+/** @typedef {import('../types.js').AqiStandard} AqiStandard */
+/** @typedef {import('../types.js').IndexedPollutant} IndexedPollutant */
+/** @typedef {import('../types.js').AqiResult} AqiResult */
+/**
+ * @typedef {{ id: AqiStandard, name: string, categories: readonly string[], categoryFloors: readonly number[],
+ *   pollutants: Readonly<Record<IndexedPollutant, { decimals: number, bands: readonly Band[] }>> }} StandardSpec
+ */
+
+/** @param {number} cLow @param {number} cHigh @param {number} iLow @param {number} iHigh @returns {Band} */
 const band = (cLow, cHigh, iLow, iHigh) => Object.freeze({ cLow, cHigh, iLow, iHigh });
 
+/** @type {Readonly<Record<AqiStandard, StandardSpec>>} */
 export const STANDARDS = Object.freeze({
   us: Object.freeze({
     id: 'us',
@@ -96,8 +106,13 @@ export const STANDARDS = Object.freeze({
   }),
 });
 
+/** @type {Readonly<Record<IndexedPollutant, string>>} */
 export const POLLUTANT_LABELS = Object.freeze({ pm2_5: 'PM2.5', pm10: 'PM10' });
 
+/** @type {readonly IndexedPollutant[]} */
+const INDEXED_POLLUTANTS = Object.freeze(['pm2_5', 'pm10']);
+
+/** @param {number} value @param {number} decimals */
 const truncate = (value, decimals) => {
   const factor = 10 ** decimals;
   return Math.floor(value * factor) / factor;
@@ -106,8 +121,8 @@ const truncate = (value, decimals) => {
 /**
  * Compute the sub-index for one pollutant concentration.
  * @param {number} concentration µg/m³
- * @param {'pm2_5'|'pm10'} pollutant
- * @param {'us'|'in'} [standardId]
+ * @param {IndexedPollutant} pollutant
+ * @param {AqiStandard} [standardId]
  * @returns {number} integer index, capped at 500
  */
 export function subIndex(concentration, pollutant, standardId = 'us') {
@@ -129,7 +144,7 @@ export function subIndex(concentration, pollutant, standardId = 'us') {
 /**
  * Map an index value to its category within a standard.
  * @param {number} index
- * @param {'us'|'in'} [standardId]
+ * @param {AqiStandard} [standardId]
  * @returns {{ level: number, category: string }}
  */
 export function categorize(index, standardId = 'us') {
@@ -143,27 +158,31 @@ export function categorize(index, standardId = 'us') {
 
 /**
  * Compute the overall AQI (maximum sub-index) and the dominant pollutant.
- * @param {{ pm2_5?: number|null, pm10?: number|null }} concentrations
- * @param {'us'|'in'} [standardId]
+ * @param {{ pm2_5?: number | null, pm10?: number | null }} concentrations
+ * @param {AqiStandard} [standardId]
+ * @returns {AqiResult}
  */
 export function computeAqi(concentrations, standardId = 'us') {
+  /** @type {Partial<Record<IndexedPollutant, number>>} */
   const subIndices = {};
-  for (const pollutant of /** @type {const} */ (['pm2_5', 'pm10'])) {
+  /** @type {[IndexedPollutant, number] | null} */
+  let dominant = null;
+  for (const pollutant of INDEXED_POLLUTANTS) {
     const value = concentrations[pollutant];
-    if (Number.isFinite(value) && value >= 0) {
-      subIndices[pollutant] = subIndex(value, pollutant, standardId);
-    }
+    if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) continue;
+    const index = subIndex(value, pollutant, standardId);
+    subIndices[pollutant] = index;
+    if (!dominant || index > dominant[1]) dominant = [pollutant, index];
   }
-  const entries = Object.entries(subIndices);
-  if (entries.length === 0) throw new RangeError('At least one of PM2.5 or PM10 is required');
+  if (!dominant) throw new RangeError('At least one of PM2.5 or PM10 is required');
 
-  const [dominant, value] = entries.reduce((max, entry) => (entry[1] > max[1] ? entry : max));
+  const [pollutant, value] = dominant;
   return {
     standard: standardId,
     standardName: STANDARDS[standardId].name,
     value,
     ...categorize(value, standardId),
-    dominantPollutant: POLLUTANT_LABELS[dominant],
+    dominantPollutant: POLLUTANT_LABELS[pollutant],
     subIndices,
   };
 }

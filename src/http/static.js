@@ -3,6 +3,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { extname, join, sep } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
+/** @type {Readonly<Record<string, string>>} */
 const MIME_TYPES = Object.freeze({
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -66,7 +67,7 @@ export function serveStatic(req, res, pathname, assets) {
   }
 
   const useGzip = asset.gzip && /\bgzip\b/.test(req.headers['accept-encoding'] ?? '');
-  const payload = useGzip ? asset.gzip : asset.body;
+  const payload = useGzip && asset.gzip ? asset.gzip : asset.body;
   res.writeHead(200, {
     'content-type': asset.type,
     'content-length': payload.length,

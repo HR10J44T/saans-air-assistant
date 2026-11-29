@@ -6,6 +6,7 @@ import { LEVEL, fmt } from './shared.js';
 /** @typedef {import('./shared.js').Recommendation} Recommendation */
 
 /** Typical local hour for "morning" and "evening" outdoor exercise. */
+/** @type {Readonly<Partial<Record<import('../../types.js').ExerciseTime, number>>>} */
 const PREFERRED_HOUR = Object.freeze({ morning: 7, evening: 18 });
 /** Only suggest re-timing activity when it cuts the inhaled dose by at least this much. */
 const MIN_WORTHWHILE_REDUCTION_PCT = 10;
@@ -19,6 +20,7 @@ const WINDOWS_MOSTLY_CLOSED_ACH = 0.3;
  * @returns {Recommendation[]}
  */
 export function activityRecs({ level, profile, assessment, hourly }) {
+  /** @type {Recommendation[]} */
   const recs = [];
   const best = assessment.bestWindow;
 

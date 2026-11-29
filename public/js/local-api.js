@@ -18,6 +18,7 @@ export const DEFAULT_MODEL = 'gemini-2.5-flash';
 
 /**
  * @param {{ getApiKey: () => string }} options user-supplied key, read at call time
+ * @returns {import('./api.js').Api}
  */
 export function createLocalApi({ getApiKey }) {
   const airQuality = createAirQualityService();

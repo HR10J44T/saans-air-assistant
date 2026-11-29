@@ -60,6 +60,7 @@ export function renderForecastChart(container, hourly, best, worst) {
   const innerW = width - pad.left - pad.right;
   const innerH = height - pad.top - pad.bottom;
   const barW = innerW / data.length;
+  /** @param {number} v concentration → SVG y coordinate */
   const y = (v) => pad.top + innerH - (v / max) * innerH;
 
   const min = data.reduce((a, b) => (b.pm2_5 < a.pm2_5 ? b : a));

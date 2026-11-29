@@ -28,6 +28,7 @@ export const CATEGORY_ORDER = Object.freeze([
 const DEFAULT_LIMIT = 16;
 const RULES = Object.freeze([healthRecs, activityRecs, commuteRecs, indoorRecs, communityRecs]);
 
+/** @type {Readonly<Record<import('../types.js').HouseholdMember, string>>} */
 const SENSITIVE_LABELS = Object.freeze({
   children: 'children',
   elderly: 'older adults',
@@ -43,7 +44,10 @@ const SENSITIVE_LABELS = Object.freeze({
  * @returns {RuleContext}
  */
 function buildContext(profile, assessment, hourly) {
-  const sensitiveKeys = Object.keys(SENSITIVE_LABELS).filter((k) => profile.household[k]);
+  const members = /** @type {import('../types.js').HouseholdMember[]} */ (
+    Object.keys(SENSITIVE_LABELS)
+  );
+  const sensitiveKeys = members.filter((member) => profile.household[member]);
   return {
     profile,
     assessment,
@@ -55,14 +59,22 @@ function buildContext(profile, assessment, hourly) {
   };
 }
 
-/** Remove an explicit `impact: undefined` key so JSON output stays clean. */
+/**
+ * Remove an explicit `impact: undefined` key so JSON output stays clean.
+ * @param {Recommendation} rec
+ * @returns {Recommendation}
+ */
 function omitUndefinedImpact(rec) {
   if (rec.impact !== undefined) return rec;
   const { impact: _unused, ...rest } = rec;
   return rest;
 }
 
-/** Order by priority, then by category so related advice stays together. */
+/**
+ * Order by priority, then by category so related advice stays together.
+ * @param {Recommendation} a
+ * @param {Recommendation} b
+ */
 const byPriorityThenCategory = (a, b) =>
   a.priority - b.priority ||
   CATEGORY_ORDER.indexOf(a.category) - CATEGORY_ORDER.indexOf(b.category);

@@ -9,6 +9,7 @@ import { LEVEL, fmt } from './shared.js';
  * @returns {Recommendation[]}
  */
 export function healthRecs({ level, sensitive, sensitiveText, profile, assessment }) {
+  /** @type {Recommendation[]} */
   const recs = [];
   if (level === LEVEL.GOOD) {
     recs.push({

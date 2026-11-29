@@ -4,7 +4,9 @@ import { LEVEL, fmt } from './shared.js';
 /** @typedef {import('./shared.js').RuleContext} RuleContext */
 /** @typedef {import('./shared.js').Recommendation} Recommendation */
 
+/** @type {readonly string[]} */
 const SOLID_FUELS = Object.freeze(['wood', 'coal']);
+/** @type {readonly string[]} */
 const DIRTY_COOKING = Object.freeze(['biomass', 'kerosene', 'coal']);
 
 /**
@@ -13,6 +15,7 @@ const DIRTY_COOKING = Object.freeze(['biomass', 'kerosene', 'coal']);
  * @returns {Recommendation[]}
  */
 export function indoorRecs({ level, profile, assessment }) {
+  /** @type {Recommendation[]} */
   const recs = [];
   const { home } = profile;
 

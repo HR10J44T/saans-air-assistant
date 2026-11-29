@@ -24,7 +24,12 @@ export function el(tag, attrs = {}, children = []) {
 /** @param {string} id */
 export const byId = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
 
-/** Show a status message, optionally as an error. */
+/**
+ * Show a status message, optionally as an error or with a busy spinner.
+ * @param {HTMLElement} node
+ * @param {string} message
+ * @param {{ error?: boolean, busy?: boolean }} [options]
+ */
 export function setStatus(node, message, { error = false, busy = false } = {}) {
   node.replaceChildren(
     ...(busy ? [el('span', { className: 'spinner', 'aria-hidden': 'true' })] : []),

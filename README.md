@@ -63,7 +63,7 @@ All numbers come from transparent, unit-tested formulas, so the model **cannot h
 ## Technology stack
 
 - **Runtime:** Node.js ≥ 22 (ESM), built-in `http`, `fetch`, `zlib`, `crypto`, `node:test`. **No runtime npm dependencies.**
-- **Quality tooling (dev only):** ESLint (flat config, built-in rules), Prettier, and TypeScript type-checking of JSDoc-annotated JavaScript (`checkJs`) for both the server and the browser bundle.
+- **Quality tooling (dev only):** ESLint (flat config, built-in rules), Prettier, and TypeScript **strict-mode** type-checking of JSDoc-annotated JavaScript (`checkJs`, shared types in `src/types.js`) for both the server and the browser bundle.
 - **Frontend:** HTML, CSS and vanilla ES modules (no build step, no third-party scripts or fonts).
 - **GenAI:** Google Gemini API (`generateContent`, default model `gemini-2.5-flash`).
 - **Data:** Open-Meteo Air Quality and Geocoding APIs (free, no key).
@@ -76,8 +76,9 @@ All numbers come from transparent, unit-tested formulas, so the model **cannot h
 ├── src/
 │   ├── app.js                # HTTP wiring: security headers, rate limits, API vs static dispatch
 │   ├── routes.js             # API route table (validate → service → respond)
+│   ├── types.js              # shared JSDoc types (Profile, AirData, Recommendation, …)
 │   ├── config.js             # validated env configuration
-│   ├── ai/                   # Gemini client + prompt construction
+│   ├── ai/                   # Gemini client, prompt construction, strict AI-output parser
 │   ├── domain/               # pure, tested business logic (AQI, exposure, emissions, routine)
 │   │   └── rules/            # recommendation rules, one module per category
 │   ├── http/                 # security headers, body parser, rate limiter, JSON/error responses, static files

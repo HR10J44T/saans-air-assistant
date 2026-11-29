@@ -26,7 +26,10 @@ const locationPicker = createLocationPicker({
   geoButton: byId('geo-btn'),
 });
 
-/** Profile used for the plan currently on screen (also the chat's context). */
+/**
+ * Profile used for the plan currently on screen (also the chat's context).
+ * @type {ReturnType<typeof collectProfile> | null}
+ */
 let activeProfile = null;
 
 /** Validate the whole form; focuses the first problem and returns false if invalid. */
@@ -65,7 +68,9 @@ async function onSubmit(event) {
     setStatus(formStatus, 'Please fix the highlighted fields.', { error: true });
     return;
   }
-  const profile = collectProfile(form, locationPicker.selected);
+  const location = locationPicker.selected;
+  if (!location) return; // validateForm() already reported the missing location.
+  const profile = collectProfile(form, location);
   submitBtn.disabled = true;
   form.setAttribute('aria-busy', 'true');
   setStatus(formStatus, 'Reading live air quality and building your plan…', { busy: true });

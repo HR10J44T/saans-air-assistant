@@ -1,4 +1,11 @@
+/** @typedef {import('../types.js').Logger} Logger */
+/** @typedef {'debug' | 'info' | 'warn' | 'error' | 'silent'} LogLevel */
+
+/** @type {Readonly<Record<LogLevel, number>>} */
 const LEVELS = Object.freeze({ debug: 10, info: 20, warn: 30, error: 40, silent: 100 });
+
+/** @param {string} level @returns {level is LogLevel} */
+const isLogLevel = (level) => Object.hasOwn(LEVELS, level);
 
 /**
  * Minimal structured JSON logger. Output is compatible with Google Cloud Logging
@@ -7,11 +14,16 @@ const LEVELS = Object.freeze({ debug: 10, info: 20, warn: 30, error: 40, silent:
  * Callers must never pass request bodies, API keys or other personal data as fields.
  *
  * @param {{ level?: string, sink?: (line: string) => void }} [options]
+ * @returns {Logger}
  */
 export function createLogger({ level = 'info', sink = (line) => console.info(line) } = {}) {
-  const threshold = LEVELS[level] ?? LEVELS.info;
+  const threshold = isLogLevel(level) ? LEVELS[level] : LEVELS.info;
 
-  /** @param {keyof typeof LEVELS} lvl @param {string} message @param {Record<string, unknown>} [fields] */
+  /**
+   * @param {Exclude<LogLevel, 'silent'>} lvl
+   * @param {string} message
+   * @param {Record<string, unknown>} [fields]
+   */
   const log = (lvl, message, fields = {}) => {
     if (LEVELS[lvl] < threshold) return;
     sink(

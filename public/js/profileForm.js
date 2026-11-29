@@ -46,7 +46,9 @@ function control(form, name) {
   return node instanceof HTMLInputElement || node instanceof HTMLSelectElement ? node : null;
 }
 
+/** @param {HTMLFormElement} form @param {string} name */
 const valueOf = (form, name) => control(form, name)?.value ?? '';
+/** @param {HTMLFormElement} form @param {string} name */
 const checked = (form, name) => {
   const node = control(form, name);
   return node instanceof HTMLInputElement && node.checked;
@@ -104,6 +106,7 @@ export function collectProfile(form, location) {
  * @param {any} profile
  */
 export function restoreProfile(form, profile) {
+  /** @param {string} name @param {unknown} value */
   const set = (name, value) => {
     const node = control(form, name);
     if (!node || value === undefined || value === null) return;

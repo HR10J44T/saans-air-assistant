@@ -17,6 +17,7 @@ import { LEVEL, fmt } from './shared.js';
  * @returns {Recommendation[]}
  */
 export function commuteRecs({ level, profile, assessment }) {
+  /** @type {Recommendation[]} */
   const recs = [];
   const { commute } = profile;
   if (commute.mode === 'work_from_home' || commute.distanceKm <= 0 || commute.daysPerWeek <= 0) {

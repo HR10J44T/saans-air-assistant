@@ -2,6 +2,7 @@ import { api } from './api.js';
 import { el, setStatus } from './dom.js';
 
 /** @typedef {import('./profileForm.js').SelectedLocation} SelectedLocation */
+/** @typedef {{ name: string, region: string, country: string, lat: number, lon: number }} Place */
 
 /** Coordinates are rounded to 2 decimals (~1 km): enough for air models, better for privacy. */
 const COORD_PRECISION = 100;
@@ -29,6 +30,7 @@ export function createLocationPicker({ input, status, results, searchButton, geo
     setStatus(status, `Selected: ${location.name}`);
   }
 
+  /** @param {Place[]} places */
   function renderChoices(places) {
     results.replaceChildren(
       ...places.map((place, index) => {

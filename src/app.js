@@ -18,9 +18,16 @@ export const DEFAULT_PUBLIC_DIR = fileURLToPath(new URL('../public/', import.met
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const SERVER_TIMEOUTS = Object.freeze({ headersMs: 15_000, requestMs: 60_000, keepAliveMs: 5_000 });
 
+/** @typedef {import('node:http').IncomingMessage} Request */
+/** @typedef {import('node:http').ServerResponse} Response */
+
 /**
  * Log one structured line per request once the response has been sent.
  * Only method, path, status and duration are recorded — never bodies or query strings.
+ * @param {import('./types.js').Logger} logger
+ * @param {Request} req
+ * @param {Response} res
+ * @param {string} pathname
  */
 function logRequest(logger, req, res, pathname) {
   const start = performance.now();
@@ -73,6 +80,11 @@ export function createApp({
   });
   const respondWithError = createErrorResponder(logger);
 
+  /**
+   * @param {Request} req
+   * @param {Response} res
+   * @param {URL} url
+   */
   async function handleApi(req, res, url) {
     const ip = clientIp(req, config.trustProxy);
     enforceRateLimit(apiLimiter, ip, res);
@@ -88,6 +100,11 @@ export function createApp({
     throw new AppError(405, 'METHOD_NOT_ALLOWED', 'Method not allowed.');
   }
 
+  /**
+   * @param {Request} req
+   * @param {Response} res
+   * @param {URL} url
+   */
   function handleStatic(req, res, url) {
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       res.setHeader('allow', 'GET, HEAD');
@@ -98,6 +115,10 @@ export function createApp({
     }
   }
 
+  /**
+   * @param {Request} req
+   * @param {Response} res
+   */
   async function handle(req, res) {
     applySecurityHeaders(res);
     const url = new URL(req.url ?? '/', 'http://localhost');

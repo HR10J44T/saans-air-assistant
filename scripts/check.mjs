@@ -26,6 +26,11 @@ const TEXT_EXTENSIONS = new Set([
   '.example',
 ]);
 
+/**
+ * All files under `dir`, skipping ignored directories.
+ * @param {string} dir
+ * @returns {string[]}
+ */
 function walk(dir) {
   return readdirSync(dir).flatMap((name) => {
     if (IGNORED_DIRS.has(name)) return [];
@@ -35,10 +40,17 @@ function walk(dir) {
 }
 
 const files = walk(root);
+/** @type {string[]} */
 const problems = [];
+/**
+ * @param {string} file
+ * @param {number} line
+ * @param {string} message
+ */
 const report = (file, line, message) =>
   problems.push(`${relative(root, file)}:${line}  ${message}`);
 
+/** @type {{ test: RegExp, applies: (file: string) => boolean, message: string }[]} */
 const RULES = [
   {
     test: /\bconsole\.log\(/,
@@ -86,14 +98,15 @@ for (const file of files) {
     try {
       execFileSync(process.execPath, ['--check', file], { stdio: 'pipe' });
     } catch (err) {
-      report(file, 0, `syntax error\n${err.stderr?.toString() ?? err.message}`);
+      const stderr = /** @type {{ stderr?: Buffer }} */ (err).stderr?.toString();
+      report(file, 0, `syntax error\n${stderr ?? String(err)}`);
     }
   }
   if (ext === '.json') {
     try {
       JSON.parse(text);
     } catch (err) {
-      report(file, 0, `invalid JSON: ${err.message}`);
+      report(file, 0, `invalid JSON: ${err instanceof Error ? err.message : String(err)}`);
     }
   }
 }

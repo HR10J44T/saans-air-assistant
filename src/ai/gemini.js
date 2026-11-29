@@ -4,6 +4,15 @@ import { fetchJson } from '../services/http.js';
 export const GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
 
 /**
+ * @param {unknown} part
+ * @returns {part is { text: string }}
+ */
+const isTextPart = (part) =>
+  part !== null &&
+  typeof part === 'object' &&
+  typeof (/** @type {{ text?: unknown }} */ (part).text) === 'string';
+
+/**
  * Thin client for the Google Gemini `generateContent` REST API.
  * The API key is sent in the `x-goog-api-key` header (never in the URL, so it cannot leak
  * into proxy or access logs) and is never exposed to the browser.
@@ -35,14 +44,15 @@ export function createGeminiClient({
       throw new AppError(503, 'AI_DISABLED', 'The AI assistant is not configured on this server.');
     }
 
-    const generationConfig = { temperature, maxOutputTokens };
-    if (responseSchema) {
-      generationConfig.responseMimeType = 'application/json';
-      generationConfig.responseSchema = responseSchema;
-    }
     // Gemini 2.5 Flash models "think" by default, which adds latency and consumes the
     // output budget. Our prompts are fully grounded, so thinking is disabled for them.
-    if (/^gemini-2\.5-flash/.test(model)) generationConfig.thinkingConfig = { thinkingBudget: 0 };
+    const disableThinking = /^gemini-2\.5-flash/.test(model);
+    const generationConfig = {
+      temperature,
+      maxOutputTokens,
+      ...(responseSchema ? { responseMimeType: 'application/json', responseSchema } : {}),
+      ...(disableThinking ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+    };
 
     const data = await fetchJson(
       fetchImpl,
@@ -63,8 +73,10 @@ export function createGeminiClient({
     );
 
     const candidate = data?.candidates?.[0];
-    const text = (candidate?.content?.parts ?? [])
-      .map((part) => (typeof part?.text === 'string' ? part.text : ''))
+    /** @type {unknown[]} */
+    const parts = Array.isArray(candidate?.content?.parts) ? candidate.content.parts : [];
+    const text = parts
+      .map((part) => (isTextPart(part) ? part.text : ''))
       .join('')
       .trim();
     if (!text) {

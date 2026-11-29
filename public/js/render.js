@@ -1,6 +1,20 @@
 import { renderForecastChart } from './chart.js';
 import { byId, el } from './dom.js';
 
+/** @typedef {import('../lib/types.js').AirData} AirData */
+/** @typedef {import('../lib/types.js').Assessment} Assessment */
+/** @typedef {import('../lib/types.js').Recommendation} Recommendation */
+/** @typedef {import('../lib/types.js').CurrentAir} CurrentAir */
+/** @typedef {import('../lib/services/advisor.js').Plan} Plan */
+/**
+ * Response of the plan endpoint (server or in-browser).
+ * @typedef {{ location: { name: string }, air: AirData, assessment: Assessment,
+ *   recommendations: Recommendation[], plan: Plan }} PlanResult
+ */
+/** @typedef {Recommendation['category']} Category */
+/** @typedef {'user' | 'bot' | 'error'} ChatRole */
+
+/** @type {Readonly<Record<Category, string>>} */
 const CATEGORY_LABELS = Object.freeze({
   health: 'Health',
   indoor: 'Indoor air',
@@ -8,7 +22,9 @@ const CATEGORY_LABELS = Object.freeze({
   commute: 'Commute',
   community: 'Community',
 });
+/** @type {Readonly<Record<Recommendation['priority'], string>>} */
 const PRIORITY_LABELS = Object.freeze({ 1: 'Do today', 2: 'High impact', 3: 'Good habit' });
+/** @type {readonly [Exclude<keyof CurrentAir, 'time'>, string, string][]} */
 const POLLUTANTS = Object.freeze([
   ['pm2_5', 'PM2.5 (fine particles)', 'µg/m³'],
   ['pm10', 'PM10 (coarse particles)', 'µg/m³'],
@@ -18,6 +34,7 @@ const POLLUTANTS = Object.freeze([
   ['co', 'Carbon monoxide (CO)', 'µg/m³'],
 ]);
 
+/** @param {PlanResult} result */
 function renderAqi({ assessment, air }) {
   const { aqi } = assessment;
   byId('aqi-card').dataset.level = String(aqi.level);
@@ -34,6 +51,7 @@ function renderAqi({ assessment, air }) {
   byId('aqi-facts').replaceChildren(...facts.map((f) => el('li', { text: f })));
 }
 
+/** @param {Plan} plan */
 function renderPlan(plan) {
   byId('plan-summary').textContent = plan.summary;
   byId('plan-source').textContent =
@@ -54,8 +72,10 @@ function renderPlan(plan) {
   );
 }
 
+/** @param {PlanResult} result */
 function renderForecast({ air, assessment }) {
   const { bestWindow: best, worstWindow: worst } = assessment;
+  /** @type {string[]} */
   const parts = [];
   if (best) {
     parts.push(`Cleanest daytime window: ${best.start}–${best.end} (≈${best.avgPm25} µg/m³).`);
@@ -75,6 +95,7 @@ function renderForecast({ air, assessment }) {
   );
 }
 
+/** @param {AirData} air */
 function renderPollutants(air) {
   byId('pollutant-table').replaceChildren(
     ...POLLUTANTS.filter(
@@ -90,6 +111,7 @@ function renderPollutants(air) {
     `Source: ${air.source}. Values are model estimates for a ~10 km area, not a street-level monitor.`;
 }
 
+/** @param {Recommendation} rec */
 function recCard(rec) {
   return el(
     'li',
@@ -120,11 +142,13 @@ function recCard(rec) {
   );
 }
 
+/** @param {Recommendation[]} recs */
 function renderRecommendations(recs) {
   const list = byId('rec-list');
   const filters = byId('rec-filters');
   const categories = [...new Set(recs.map((r) => r.category))];
 
+  /** @param {Category | 'all'} category */
   const apply = (category) => {
     for (const button of filters.querySelectorAll('button')) {
       button.setAttribute('aria-pressed', String(button.dataset.category === category));
@@ -135,7 +159,7 @@ function renderRecommendations(recs) {
   };
 
   filters.replaceChildren(
-    ...['all', ...categories].map((category) => {
+    .../** @type {(Category | 'all')[]} */ (['all', ...categories]).map((category) => {
       const count =
         category === 'all' ? recs.length : recs.filter((r) => r.category === category).length;
       const button = el('button', {
@@ -152,7 +176,10 @@ function renderRecommendations(recs) {
   apply('all');
 }
 
-/** Render a full plan response into the results section. */
+/**
+ * Render a full plan response into the results section.
+ * @param {PlanResult} result
+ */
 export function renderResults(result) {
   byId('results-place').textContent = result.location.name;
   renderAqi(result);
@@ -162,7 +189,11 @@ export function renderResults(result) {
   renderPollutants(result.air);
 }
 
-/** Append a chat message bubble. */
+/**
+ * Append a chat message bubble.
+ * @param {ChatRole} role
+ * @param {string} text
+ */
 export function appendChat(role, text) {
   const who = role === 'user' ? 'You' : role === 'error' ? 'Error' : 'Saans';
   byId('chat-log').append(
