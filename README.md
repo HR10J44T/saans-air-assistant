@@ -61,7 +61,7 @@ All numbers come from transparent, unit-tested formulas, so the model **cannot h
 
 ## Technology stack
 
-- **Runtime:** Node.js ≥ 20.11 (ESM), built-in `http`, `fetch`, `zlib`, `crypto`, `node:test`. **No npm dependencies.**
+- **Runtime:** Node.js ≥ 22 (ESM), built-in `http`, `fetch`, `zlib`, `crypto`, `node:test`. **No npm dependencies.**
 - **Frontend:** HTML, CSS and vanilla ES modules (no build step, no third-party scripts or fonts).
 - **GenAI:** Google Gemini API (`generateContent`, default model `gemini-2.5-flash`).
 - **Data:** Open-Meteo Air Quality and Geocoding APIs (free, no key).
@@ -89,7 +89,7 @@ All numbers come from transparent, unit-tested formulas, so the model **cannot h
 
 ## Getting started
 
-**Prerequisites:** Node.js 20.11 or newer. No `npm install` is needed because there are no dependencies.
+**Prerequisites:** Node.js 22 or newer. No `npm install` is needed because there are no dependencies.
 
 ```bash
 git clone https://github.com/HR10J44T/saans-air-assistant.git
