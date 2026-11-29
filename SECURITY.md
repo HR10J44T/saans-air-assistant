@@ -21,5 +21,5 @@ Only the latest commit on `main` (and the GitHub Pages deployment built from it)
 | Abuse | Per-IP fixed-window rate limits (stricter for AI endpoints). `X-Forwarded-For` is trusted only when `TRUST_PROXY=true`. Upstream and request timeouts are set. |
 | Transport / browser | HSTS, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, COOP/CORP and a restrictive `Permissions-Policy`. |
 | Files | Static assets are preloaded into memory and served by exact lookup, so path traversal is impossible. |
-| Supply chain | Zero runtime dependencies. Dev tools are pinned. Dependabot and CodeQL run on GitHub. `npm run check` fails on committed key-like strings. |
+| Supply chain | Zero runtime dependencies. Dev tools are pinned. CodeQL runs on GitHub. `npm run check` fails on committed key-like strings. |
 | Privacy | No accounts and no server-side storage. Geolocation is rounded to ~1 km. Logs record only method, path, status and duration. |

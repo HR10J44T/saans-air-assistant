@@ -87,7 +87,6 @@ All numbers come from transparent, unit-tested formulas, so the model **cannot h
 ├── scripts/build-pages.mjs   # static GitHub Pages build → dist/
 ├── Dockerfile, .dockerignore
 ├── .github/workflows/        # ci.yml (lint, types, tests, Docker), pages.yml (deploy), codeql.yml
-├── .github/dependabot.yml
 ├── eslint.config.js, .prettierrc.json, tsconfig.json, tsconfig.web.json, .editorconfig, .nvmrc
 ├── SECURITY.md, CONTRIBUTING.md
 └── .env.example
