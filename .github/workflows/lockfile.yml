@@ -16,7 +16,7 @@ jobs:
         with:
           node-version: 22.x
       - run: npm install --package-lock-only --no-audit --no-fund
-      - uses: actions/upload-artifact@v4
-        with:
-          name: package-lock
-          path: package-lock.json
+      - name: Print lockfile (gzip + base64) for retrieval
+        run: |
+          echo "LOCKFILE-SHA256 $(sha256sum package-lock.json | cut -d' ' -f1)"
+          gzip -9c package-lock.json | base64 -w 1500 | sed 's/^/LOCKB64 /'
