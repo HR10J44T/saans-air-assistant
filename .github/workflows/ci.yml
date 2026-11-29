@@ -19,8 +19,9 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: ${{ matrix.node-version }}
+          cache: npm
       - name: Install dev tooling (ESLint, Prettier, TypeScript)
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Static checks (syntax, project rules, secret scan)
         run: npm run check
       - name: Lint

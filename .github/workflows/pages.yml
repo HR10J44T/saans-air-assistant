@@ -22,8 +22,9 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22.x
+          cache: npm
       - name: Install dev tooling
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Verify before deploying
         run: npm run ci
       - name: Build static site

@@ -98,7 +98,7 @@ All numbers come from transparent, unit-tested formulas, so the model **cannot h
 
 ## Getting started
 
-**Prerequisites:** Node.js 22 or newer. The app has no runtime dependencies, so it runs straight after cloning. `npm install` only adds the dev tooling (lint, format, type check).
+**Prerequisites:** Node.js 22 or newer. The app has no runtime dependencies, so it runs straight after cloning. `npm ci` installs only the pinned dev tooling (lint, format, type check) from `package-lock.json`.
 
 ```bash
 git clone https://github.com/HR10J44T/saans-air-assistant.git

@@ -6,7 +6,7 @@ Thanks for helping families breathe easier!
 
 ```bash
 nvm use            # Node 22 (see .nvmrc)
-npm install        # dev tooling only: ESLint, Prettier, TypeScript
+npm ci             # pinned dev tooling only: ESLint, Prettier, TypeScript
 npm start          # http://localhost:8080
 ```
 
