@@ -14,8 +14,17 @@
     "check": "node scripts/check.mjs",
     "test": "node --test \"test/**/*.test.js\"",
     "test:coverage": "node --test --experimental-test-coverage \"test/**/*.test.js\"",
-    "ci": "npm run check && npm test"
+    "ci": "npm run check && npm test",
+    "build:pages": "node scripts/build-pages.mjs"
   },
-  "keywords": ["air-quality", "smog", "aqi", "gemini", "genai", "pm2.5", "accessibility"],
+  "keywords": [
+    "air-quality",
+    "smog",
+    "aqi",
+    "gemini",
+    "genai",
+    "pm2.5",
+    "accessibility"
+  ],
   "license": "MIT"
 }

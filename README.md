@@ -31,6 +31,7 @@ Every winter, temperature inversions trap vehicle exhaust, burning smoke and dus
 | Impact explanations | Inhaled-dose maths, a steady-state indoor PM2.5 model, purifier sizing (CADR), commute CO₂ and PM comparisons, WHO-guideline multiple, cigarette equivalent. |
 | Sustainable alternatives | Context-aware mode switch (it avoids recommending cycling in heavy smog), carpooling, work-from-home on severe days, clean cooking and heating, no open burning. |
 | GenAI layer | **Google Gemini** writes the personalised summary and routine from the engine's grounded context and answers chat questions. |
+| Two deployment modes | A static GitHub Pages build that runs entirely in the browser, and a Node server for Cloud Run or Docker. |
 | Always works | If Gemini is not configured or fails, a deterministic planner and keyword-matched answers take over, and the UI labels which one produced the plan. |
 | Accessible UI | Semantic landmarks, labelled fieldsets, live regions, keyboard support, a visible focus ring, focus moved to results, a table alternative to the chart, text labels (not colour alone), AA contrast, reduced-motion support, print styles. |
 
@@ -82,8 +83,9 @@ All numbers come from transparent, unit-tested formulas, so the model **cannot h
 ├── public/                   # index.html, styles.css, js/ (api, dom, chart, render, storage, main)
 ├── test/                     # node:test unit + HTTP integration tests (mocked upstreams)
 ├── scripts/check.mjs         # syntax check, lint rules, secret scan
+├── scripts/build-pages.mjs   # static GitHub Pages build → dist/
 ├── Dockerfile, .dockerignore
-├── .github/workflows/ci.yml
+├── .github/workflows/        # ci.yml (tests + Docker), pages.yml (deploy)
 └── .env.example
 ```
 
@@ -168,7 +170,25 @@ docker build -t saans .
 docker run -p 8080:8080 -e GEMINI_API_KEY=your_key saans
 ```
 
-## Deployment (Google Cloud Run)
+## Deployment
+
+Saans ships in two modes built from the same code.
+
+| | GitHub Pages (static) | Node server (Cloud Run, Docker) |
+|---|---|---|
+| Where the logic runs | In the browser | On the server |
+| Air data | The browser calls Open-Meteo directly | The server calls Open-Meteo, with caching |
+| Gemini | Optional: visitors paste **their own** key, held in memory for that tab and sent only to Google | The owner's key, kept server-side in Secret Manager |
+| Without a key | Full rule-based plan and chat | Full rule-based plan and chat |
+| Security headers | CSP via `<meta>` tag | Full header set (CSP, HSTS, framing, and so on) plus rate limiting |
+
+### GitHub Pages (live demo)
+
+`.github/workflows/pages.yml` runs the checks and tests, builds the static site with `npm run build:pages`, and deploys `dist/` on every push to `main`. The build copies the browser-safe modules (`src/ai`, `src/domain`, `src/services`, `src/utils`) into `dist/lib`, marks the page as static mode, and adds a Content-Security-Policy that allows requests only to Open-Meteo and the Gemini API. To preview locally, run `npm run build:pages && npx serve dist` (or any static file server).
+
+Repository setting: **Settings → Pages → Source: GitHub Actions**.
+
+### Google Cloud Run
 
 ```bash
 gcloud services enable run.googleapis.com cloudbuild.googleapis.com secretmanager.googleapis.com
@@ -211,6 +231,7 @@ Grant the Cloud Run runtime service account the *Secret Manager Secret Accessor*
 - The rate limiter and cache are in-memory per instance. Multi-instance deployments would need a shared store such as Redis or Memorystore.
 - Only PM2.5 and PM10 contribute to the AQI value. Other pollutants are displayed but not indexed.
 - The UI is English-only.
+- On GitHub Pages there is no server, so Gemini needs a visitor-supplied key and server-side rate limiting does not apply.
 
 ## Future improvements
 

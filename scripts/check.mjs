@@ -12,7 +12,7 @@ import { extname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const IGNORED_DIRS = new Set(['node_modules', '.git', 'coverage']);
+const IGNORED_DIRS = new Set(['node_modules', '.git', 'coverage', 'dist']);
 const TEXT_EXTENSIONS = new Set(['.js', '.mjs', '.json', '.css', '.html', '.md', '.yml', '.yaml', '.svg', '.example']);
 
 function walk(dir) {

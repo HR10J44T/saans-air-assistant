@@ -6,9 +6,9 @@
   <title>Saans — Urban Air Quality Assistant</title>
   <meta name="description" content="Personalised, explainable guidance for families living with winter smog: low-exposure routines, indoor air hacks and cleaner alternatives.">
   <meta name="theme-color" content="#24313a">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/styles.css">
-  <script type="module" src="/js/main.js"></script>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/main.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -136,6 +136,15 @@
         <div class="checks">
           <label class="check"><input type="checkbox" name="hasAirPurifier"> We have an air purifier</label>
           <label class="check"><input type="checkbox" name="smokingIndoors"> Someone smokes indoors</label>
+        </div>
+      </fieldset>
+
+      <fieldset id="ai-key-fieldset" hidden>
+        <legend>5. AI assistant (optional)</legend>
+        <p class="help" id="ai-key-help">This static version runs fully in your browser. Add your own Google Gemini API key to get an AI-written plan and chat; without it you get the rule-based plan. The key stays in this browser tab and is sent only to Google.</p>
+        <div class="field">
+          <label for="gemini-key">Gemini API key</label>
+          <input id="gemini-key" type="password" autocomplete="off" spellcheck="false" maxlength="100" aria-describedby="ai-key-help">
         </div>
       </fieldset>
 

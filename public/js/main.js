@@ -1,4 +1,4 @@
-import { api } from './api.js';
+import { MODE, api, setApiKey } from './api.js';
 import { byId, el, setStatus } from './dom.js';
 import { appendChat, renderResults } from './render.js';
 import { loadProfile, saveProfile } from './storage.js';
@@ -216,6 +216,13 @@ byId('chat-form').addEventListener('submit', (e) => {
 });
 for (const chip of byId('chat-suggestions').querySelectorAll('button[data-q]')) {
   chip.addEventListener('click', () => ask(/** @type {HTMLElement} */ (chip).dataset.q ?? ''));
+}
+
+if (MODE === 'static') {
+  // Static hosting: let visitors optionally bring their own Gemini key (memory only, never stored).
+  byId('ai-key-fieldset').hidden = false;
+  const keyInput = /** @type {HTMLInputElement} */ (byId('gemini-key'));
+  keyInput.addEventListener('input', () => setApiKey(keyInput.value));
 }
 
 restoreProfile(loadProfile());
